@@ -139,6 +139,27 @@ const getExperiences = (lang) => {
     const isEn = lang === 'en';
     return [
       {
+  company: "Jdepann&Go",
+  logo: "logos/jdepann-go.png",
+  link: "https://www.jdepannandgo.fr/", // Update if different
+  role: isEn ? "Director of IT Operations & Lead Developer" : "Directeur des Opérations IT & Développeur Lead",
+  period: "Jan. 2024 — Today",
+  location: "Paris / Remote",
+  bullets: isEn ? [
+    "Developed 'MyAssist' (Flutter/Node.js): Dispatch platform with real-time SOS alerts and 'first-click-wins' logic.",
+    "Cloud Architecture: Built a serverless backend on GCP (Cloud Run, Functions Gen2, Firestore) with Twilio & Mapbox.",
+    "AI & Automation: Implemented OpenAI-powered OCR for license plates and automated vehicle identification (RegCheck).",
+    "IT Ops & Security: Network deployment, Windows hardening (GPO), Tailscale Mesh VPN, and EDR implementation.",
+    "Growth & Strategy: Managed Google Ads campaigns and expanded partner network to 700+ recovery professionals."
+  ] : [
+    "Conception et développement de 'MyAssist' (Flutter/Node.js) : plateforme de dispatch SOS et gestion de flotte.",
+    "Architecture Cloud : Backend serverless sur GCP (Cloud Run, Functions Gen2, Firestore) avec intégrations Twilio et Mapbox.",
+    "IA & Automatisation : Implémentation d'OCR (OpenAI) pour plaques d'immatriculation et identification véhicule via RegCheck.",
+    "IT Ops & Sécurité : Déploiement réseau, durcissement Windows (GPO), VPN Mesh (Tailscale) et mise en place EDR.",
+    "Stratégie & Croissance : Pilotage des campagnes Google Ads et extension du réseau à +700 dépanneurs (IDF/Normandie)."
+  ],
+  tags: ["Full-Stack", "GCP", "Security", "Product", "Ops"]
+},{
         company: "Ampère (Renault Group)",
         logo: "logos/ampere-renault.png",
         link: "https://www.ampere.cars/",
