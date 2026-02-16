@@ -140,7 +140,7 @@ const getExperiences = (lang) => {
     return [
       {
   company: "Jdepann&Go",
-  logo: "logos/jdepann-go.png",
+  logo: "logos/jdepann-go.jpg",
   link: "https://www.jdepannandgo.fr/", // Update if different
   role: isEn ? "Director of IT Operations & Lead Developer" : "Directeur des Opérations IT & Développeur Lead",
   period: "Jan. 2024 — Today",
