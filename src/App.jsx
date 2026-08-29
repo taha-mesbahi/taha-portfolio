@@ -138,7 +138,32 @@ const getProfile = (lang) => ({
 const getExperiences = (lang) => {
     const isEn = lang === 'en';
     return [
-      {
+            {
+        company: "MS Food",
+        logo: null,
+        link: null,
+        role: isEn
+          ? "Digital Transformation Engineer & Full-Stack Developer"
+          : "Ingénieur Transformation Numérique & Développeur Full-Stack",
+        period: "Mar. 2026 — Aug. 2026",
+        location: "Multi-site — Normandie / Île-de-France",
+        bullets: isEn ? [
+          "Led the end-to-end digital transformation of a multi-brand restaurant ecosystem covering 6 establishments across Normandie and Île-de-France.",
+          "Designed and developed the FOODEO ecosystem: Android POS and kiosks, Windows KDS, web ordering, back-office tools, digital menus and operational dashboards.",
+          "Developed Planet Track Food for HACCP traceability, including temperature monitoring, checklists, history, reports and offline-capable local storage.",
+          "Built FOODEO MR Configurator with Electron/Node.js to standardize restaurant menus, branding, product assets and configurations across POS, kiosks, KDS and websites.",
+          "Developed MyLight’s Update for Android and Windows fleet management, device inventory, heartbeat monitoring and remote deployments using Firebase/Firestore and SHA-256 integrity verification.",
+          "Managed requirements, architecture, development, testing, releases, deployment, technical documentation and user training across multiple restaurant brands."
+        ] : [
+          "Pilotage de bout en bout de la transformation numérique d’un écosystème de restauration multi-enseignes couvrant 6 établissements en Normandie et Île-de-France.",
+          "Conception et développement de l’écosystème FOODEO : POS et bornes Android, KDS Windows, commande web, backoffices, cartes digitales et tableaux de bord opérationnels.",
+          "Développement de Planet Track Food pour la traçabilité HACCP : relevés de températures, checklists, historiques, rapports et fonctionnement local hors ligne.",
+          "Développement de FOODEO MR Configurator sous Electron/Node.js pour standardiser menus, identité visuelle, photos produits et configurations entre POS, bornes, KDS et sites web.",
+          "Développement de MyLight’s Update pour la gestion du parc Android/Windows, l’inventaire, le heartbeat et les déploiements à distance via Firebase/Firestore avec vérification SHA-256.",
+          "Gestion du recueil des besoins, de l’architecture, du développement, des tests, des releases, du déploiement, de la documentation technique et de la formation des utilisateurs."
+        ],
+        tags: ["Digital Transformation", "Full-Stack", "Android", "Firebase", "HACCP", "Product"]
+      },{
   company: "Jdepann&Go",
   logo: "logos/jdepann-go.jpg",
   link: "https://www.jdepannandgo.fr/", // Update if different
