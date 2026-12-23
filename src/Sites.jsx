@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, X } from 'lucide-react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { Shot, useViewer } from './Shots';
 import { Heading, Section, Words, useStill } from './ui';
 
 export const SITES = [
@@ -12,42 +13,10 @@ export const SITES = [
     fr: ['Vitrine plein écran, puis commande composée étape par étape.', 'accueil et carte', 'burgers', 'personnalisation'], en: ['Full-screen storefront, then orders built step by step.', 'home and menu', 'burgers', 'customization'] },
 ];
 const TEXT = {
-  fr: { title: 'Sites de restaurants', intro: 'Trois exemples parmi plus de 40 fast-foods équipés en France. J’ai tout fait de A à Z, de la caisse au site de commande.', visit: 'Ouvrir le site', open: 'Agrandir', close: 'Fermer' },
-  en: { title: 'Restaurant websites', intro: 'Three examples among more than 40 fast-food restaurants equipped in France. I built everything end to end, from the till to the ordering website.', visit: 'Open the website', open: 'Enlarge', close: 'Close' },
+  fr: { title: 'Sites de restaurants', intro: 'Trois exemples parmi plus de 40 fast-foods équipés en France. J’ai tout fait de A à Z, de la caisse au site de commande.', visit: 'Ouvrir le site' },
+  en: { title: 'Restaurant websites', intro: 'Three examples among more than 40 fast-food restaurants equipped in France. I built everything end to end, from the till to the ordering website.', visit: 'Open the website' },
 };
 const file = (id, i) => `${import.meta.env.BASE_URL}sites/${id}-${i + 1}.webp`;
-
-/*
-  Une capture longue dans un téléphone. Elle suit le défilement de la page, une fois le téléphone centré :
-  on voit donc d'abord l'en-tête du site.
-  Quand la souris bouge dessus, la molette la fait défiler. Un clic l'agrandit.
-*/
-function Phone({ site, i, label, lang, onOpen }) {
-  const view = useRef(null), mine = useRef(false);
-  const reduced = useReducedMotion();
-  useEffect(() => {
-    if (reduced) return undefined;
-    const el = view.current; let frame = 0, visible = false;
-    const follow = () => {
-      frame = 0; if (!visible) return;
-      if (!mine.current) { const b = el.getBoundingClientRect(), line = window.innerHeight * 0.62, p = Math.max(0, Math.min(1, (line - b.top - b.height / 2) / (line + b.height / 2))), run = Math.min(el.scrollHeight - el.clientHeight, 1500); el.scrollTop = (i === 1 ? 1 - p : p) * run; }
-      frame = requestAnimationFrame(follow);
-    };
-    const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !frame) frame = requestAnimationFrame(follow); });
-    seen.observe(el);
-    return () => { cancelAnimationFrame(frame); seen.disconnect(); };
-  }, [reduced, i]);
-  const take = (e) => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) { mine.current = true; view.current.style.overflowY = 'auto'; } };
-  const release = () => { view.current.style.overflowY = reduced ? 'auto' : 'hidden'; };
-  return (
-    <button type="button" onClick={onOpen} onPointerMove={take} onPointerLeave={release} aria-label={`${TEXT[lang].open}, ${site.name} : ${label}`}
-      className="focus-ring shrink-0 w-[212px] sm:w-[236px] rounded-[38px] bg-[#1d1d1f] p-[7px] shadow-phone transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-2 motion-reduce:transition-none">
-      <span ref={view} className="no-scrollbar block h-[430px] sm:h-[478px] overflow-hidden rounded-[31px]" style={reduced ? { overflowY: 'auto' } : undefined}>
-        <img src={file(site.id, i)} alt={`${site.name}, ${site.city} : ${label}`} width="390" height={site.heights[i]} loading="lazy" decoding="async" className="block w-full h-auto" />
-      </span>
-    </button>
-  );
-}
 
 /** Les trois téléphones partent empilés et s'écartent au défilement. */
 function Fan({ children }) {
@@ -68,9 +37,7 @@ function Fan({ children }) {
 
 export default function Sites({ lang }) {
   const t = TEXT[lang];
-  const [big, setBig] = useState(null);
-  const dialog = useRef(null);
-  useEffect(() => { if (big) dialog.current?.showModal(); }, [big]);
+  const [enlarge, viewer] = useViewer(lang);
   return (
     <Section id="sites">
       <Heading>{t.title}</Heading>
@@ -85,19 +52,11 @@ export default function Sites({ lang }) {
               <p className="mt-4 text-[1.0625rem] md:text-xl leading-relaxed text-muted max-w-sm">{text}</p>
               <a href={site.url} target="_blank" rel="noopener noreferrer" className="link focus-ring mt-5 inline-flex items-center gap-1 text-lg">{t.visit}<span className="sr-only"> {site.name}</span><ArrowUpRight size={18} aria-hidden="true" /></a>
             </div>
-            <Fan>{labels.map((label, i) => <Phone key={i} site={site} i={i} label={label} lang={lang} onOpen={() => setBig({ site, i, label })} />)}</Fan>
+            <Fan>{labels.map((label, i) => <Shot key={i} lang={lang} src={file(site.id, i)} width={390} height={site.heights[i]} title={`${site.name}, ${label}`} alt={`${site.name}, ${site.city} : ${label}`} reverse={i === 1} onOpen={enlarge} />)}</Fan>
           </article>
         );
       })}
-      <dialog ref={dialog} onClose={() => setBig(null)} onClick={(e) => { if (e.target === dialog.current) dialog.current.close(); }} aria-label={big ? `${big.site.name} : ${big.label}` : t.open} className="m-auto w-[min(94vw,430px)] h-[min(92dvh,900px)] overflow-hidden rounded-[32px] bg-card p-0 text-text shadow-phone backdrop:bg-black/50 backdrop:backdrop-blur-md">
-        {big && (
-          <div className="flex h-full flex-col">
-            <div className="flex items-center justify-between gap-4 pl-5 pr-3 py-2"><p className="text-base font-medium">{big.site.name}, {big.label}</p>
-              <button type="button" onClick={() => dialog.current.close()} aria-label={t.close} className="focus-ring grid h-11 w-11 place-items-center rounded-full hover:bg-text/10"><X size={20} /></button></div>
-            <div tabIndex={0} className="flex-1 overflow-y-auto overscroll-contain focus:outline-none"><img src={file(big.site.id, big.i)} alt={`${big.site.name}, ${big.label}`} width="390" height={big.site.heights[big.i]} className="block w-full h-auto" /></div>
-          </div>
-        )}
-      </dialog>
+      {viewer}
     </Section>
   );
 }

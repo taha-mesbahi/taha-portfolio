@@ -185,7 +185,7 @@ export default function App({ initialLang, initialProjects = SNAPSHOT }) {
           </div>
         </ImpactStory>
 
-        <OpenSource title={t.openSource} cta={t.viewCode} items={openSourceData} />
+        <OpenSource title={t.openSource} t={t} lang={lang} items={openSourceData} />
         <Sites lang={lang} />
         <Skills title={t.stack} groups={lang === 'fr' ? skills : translateSkills(skills)} objects={SKILL_OBJECTS} />
         <Experience title={t.experience} more={t.more} less={t.less} items={experiencesData} />

@@ -4,10 +4,12 @@ import FooterName from './FooterName';
 import { PrivacyLink } from './Consent';
 import { hue, Reveal, Stage } from './Objects';
 import { Heading, Section } from './ui';
+import Compare from './Compare';
+import { Shot, useViewer } from './Shots';
 
 const asset = (path) => import.meta.env.BASE_URL + path.replace(/^\/+/, '');
 
-// ---------- Open source : trois cartes qui se recouvrent au défilement ----------
+// ---------- Open source : des cartes qui se recouvrent au défilement ----------
 
 /** Au clavier, une carte recouverte par la suivante revient à sa place dans la page. */
 function uncover(e) {
@@ -16,21 +18,38 @@ function uncover(e) {
   window.scrollTo({ top });
 }
 
-export function OpenSource({ title, cta, items }) {
+const Out = ({ href, name, children }) => <a href={href} target="_blank" rel="noopener noreferrer" className="link focus-ring inline-flex items-center gap-1 text-lg">{children}<span className="sr-only"> {name}</span><ArrowUpRight size={18} aria-hidden="true" /></a>;
+
+export function OpenSource({ title, t, lang, items }) {
+  const [enlarge, viewer] = useViewer(lang);
   return (
     <Section id="open-source" tinted>
       <Heading>{title}</Heading>
       {items.map((p, i) => (
-        <article key={p.name} onFocusCapture={uncover} style={{ '--top': `${92 + i * 22}px` }} className="mb-6 lg:mb-[24vh] last:mb-0 lg:sticky lg:top-[var(--top)] overflow-hidden rounded-[28px] md:rounded-[36px] bg-card shadow-card grid lg:grid-cols-[1.1fr_1fr] items-center lg:min-h-[500px]">
-          <Reveal name={p.object} className="h-64 sm:h-80 lg:h-[500px]" />
+        <article key={p.name} onFocusCapture={uncover} style={{ '--top': `${92 + i * 22}px` }} className="mb-6 lg:mb-[24vh] last-of-type:mb-0 lg:sticky lg:top-[var(--top)] overflow-hidden rounded-[28px] md:rounded-[36px] bg-card shadow-card grid lg:grid-cols-[1.1fr_1fr] items-center lg:min-h-[500px]">
+          {p.captures
+            ? <div className="px-6 pt-8 pb-8 md:px-12 md:pt-12 lg:py-14 lg:pr-6"><Compare light={asset('aircard/app-light.webp')} dark={asset('aircard/app-dark.webp')} width={900} height={708} alt={p.captures.app} label={p.captures.slide} /></div>
+            : <Reveal name={p.object} className="h-64 sm:h-80 lg:h-[500px]" />}
           <div className="px-7 pb-9 md:px-12 lg:py-12 lg:pl-2 lg:pr-14">
             <h3 className="text-4xl md:text-5xl font-semibold tracking-display text-text">{p.name}</h3>
             <p className="mt-4 text-[1.0625rem] md:text-xl leading-relaxed text-muted">{p.description}</p>
             <p className="mt-5 text-base text-text">{p.stack.join(', ')}</p>
-            <a href={p.url} target="_blank" rel="noopener noreferrer" className="link focus-ring mt-6 inline-flex items-center gap-1 text-lg">{cta}<span className="sr-only"> {p.name}</span><ArrowUpRight size={18} aria-hidden="true" /></a>
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+              {p.site && <Out href={p.site} name={p.name}>{t.viewSite}</Out>}
+              <Out href={p.url} name={p.name}>{t.viewCode}</Out>
+              {p.app && <Out href={p.app} name={p.name}>{t.viewApp}</Out>}
+            </div>
+            {p.captures && <p className="mt-6 text-sm leading-relaxed text-muted">{p.captures.note}</p>}
           </div>
+          {p.captures && (
+            <div className="lg:col-span-2 bg-text/[0.035] px-6 py-10 md:px-12 md:py-14">
+              <h4 className="mb-7 text-2xl font-semibold tracking-[-0.018em] text-text">{p.captures.guide}</h4>
+              <Shot lang={lang} frame="window" src={asset('aircard/guide-desktop.webp')} width={1200} height={3214} title={p.captures.desktop} alt={p.captures.desktop} onOpen={enlarge} />
+            </div>
+          )}
         </article>
       ))}
+      {viewer}
     </Section>
   );
 }

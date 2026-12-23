@@ -16,6 +16,8 @@ export const TRANSLATIONS = {
     validUntil: (y) => `valable jusqu’en ${y}`,
     openSource: "Open source",
     viewCode: "Voir le code",
+    viewSite: "Ouvrir le site",
+    viewApp: "App d’origine",
     more: (n) => (n > 1 ? `${n} points de plus` : 'Un point de plus'),
     less: 'Réduire',
     waiting: "Chargement des projets",
@@ -38,6 +40,8 @@ export const TRANSLATIONS = {
     validUntil: (y) => `valid until ${y}`,
     openSource: "Open source",
     viewCode: "View code",
+    viewSite: "Open the site",
+    viewApp: "Original app",
     more: (n) => (n > 1 ? `${n} more points` : 'One more point'),
     less: 'Show less',
     waiting: "Loading projects",
@@ -267,6 +271,22 @@ export const getOpenSource = (lang) => {
         ? "A Mac installer that opens BitLocker drives in Finder, read-only. Built on anylinuxfs. The recovery key stays in the macOS Keychain."
         : "Un installeur Mac qui ouvre les disques BitLocker dans le Finder, en lecture seule. Il s’appuie sur anylinuxfs. La clé de récupération reste dans le trousseau macOS.",
       stack: ["macOS", "Shell", "AppleScript"]
+    },
+    {
+      name: isEn ? "AirCard for Mac, the French guide" : "AirCard pour Mac, le guide français",
+      url: "https://github.com/taha-mesbahi/aircard-mac-fr",
+      site: "https://taha-mesbahi.github.io/aircard-mac-fr/",
+      app: "https://github.com/Mak5er/AirCard",
+      description: isEn
+        ? "AirCard is a free Mac app by Mak5er that changes how the cards already in Apple Wallet look. I designed and built the French site that explains how to install and use it, without a single dependency."
+        : "AirCard est l’app Mac gratuite de Mak5er qui change l’apparence des cartes déjà présentes dans Apple Wallet. J’ai conçu et développé le site en français qui explique comment l’installer et s’en servir, sans aucune dépendance.",
+      stack: ["HTML", "CSS", "SEO"],
+      captures: {
+        app: isEn ? "The AirCard Mac app, with a black American Express design, in light and dark mode" : "L’app AirCard sur Mac, avec un visuel American Express noir, en mode clair et en mode sombre",
+        slide: isEn ? "Compare light and dark mode" : "Comparer le mode clair et le mode sombre",
+        note: isEn ? "Real captures of the original app, with made-up cards. American Express is a trademark of its owner." : "Vraies captures de l’app d’origine, avec des cartes fictives. American Express est une marque de son propriétaire.",
+        guide: isEn ? "The guide" : "Le guide", desktop: isEn ? "The French guide on a computer" : "Le guide sur ordinateur"
+      }
     }
   ];
 };
