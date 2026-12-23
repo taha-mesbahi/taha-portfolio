@@ -26,8 +26,8 @@ const TOPICS = ['Point of sale software', 'NF525', 'Fiscal compliance', 'Softwar
 export function jsonLd(lang, updated) {
   const profile = getProfile(lang), me = { '@id': `${HOME}#person` }, page = urlFor(lang);
   const person = {
-    '@type': 'Person', ...me, name: 'Taha Mesbahi', givenName: 'Taha', familyName: 'Mesbahi', url: HOME, image: 'https://avatars.githubusercontent.com/u/100412370?s=460', email: `mailto:${profile.email}`,
-    jobTitle: profile.title, description: META[lang].description, worksFor: { '@type': 'Organization', name: 'IDEA Informatique' },
+    '@type': 'Person', ...me, name: 'Taha Mesbahi', givenName: 'Taha', familyName: 'Mesbahi', url: HOME, image: `${HOME}me/taha-mesbahi.jpg`, email: `mailto:${profile.email}`,
+    jobTitle: profile.title, description: META[lang].description, worksFor: { '@type': 'Organization', name: 'IDEA Informatique', url: 'https://www.idea-informatique.fr/' },
     address: { '@type': 'PostalAddress', addressLocality: 'Montpellier', addressCountry: 'FR' },
     alumniOf: [{ '@type': 'CollegeOrUniversity', name: 'INSA Rouen Normandie', url: 'https://www.insa-rouen.fr' }, { '@type': 'CollegeOrUniversity', name: 'INSA Euro-Méditerranée' }],
     knowsLanguage: ['fr', 'en', 'ar'], knowsAbout: TOPICS, sameAs: [profile.linkedin, profile.github],

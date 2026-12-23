@@ -43,3 +43,8 @@
   a { color: inherit; text-decoration: none; }
   .fixed { position: static !important; }
 }
+
+/* Bonnet de Noël : la pointe se balance */
+.hat .hat-tail { animation: hat-tail 2.4s ease-in-out infinite alternate; }
+@keyframes hat-tail { from { transform: rotate(-5deg); } to { transform: rotate(7deg); } }
+@media (prefers-reduced-motion: reduce) { .hat .hat-tail { animation: none; } }

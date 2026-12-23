@@ -6,6 +6,8 @@ import MusicPlayer from './MusicPlayer';
 import Consent from './Consent';
 import ImpactStory from './ImpactStory';
 import Sites from './Sites';
+import Identity from './Identity';
+import LoadingScreen from './Loading';
 import { OpenSource, Skills, Experience, Projects, Education, Certifications, Contact } from './Sections';
 import { CERTIFICATIONS } from './certifications';
 import { toggleTheme, useTheme } from './theme';
@@ -15,65 +17,6 @@ import { applySeo } from './seo';
 import { uncover } from './dots';
 import { inLang, SNAPSHOT } from './projects';
 
-// ==========================================
-// 3. UI COMPONENTS
-// ==========================================
-
-// 5 Seconds Loading Screen
-
-// Replace your existing LoadingScreen component with this one:
-
-// 5 Seconds Loading Screen (Fixed for iPhone/iOS)
-const LoadingScreen = () => {
-    return (
-        <motion.div 
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.8 } }}
-            className="fixed inset-0 z-[9999] bg-black flex items-center justify-center overflow-hidden" 
-        >
-            <div className="absolute inset-0 w-full h-full">
-                <iframe 
-                    src="https://my.spline.design/nexbotrobotcharacterconcept-FDt7cww2KDcL0RxmRfz1cZG7/" 
-                    frameBorder="0" 
-                    width="100%" 
-                    height="100%" 
-                    title="Loading Robot"
-                    // vvv IMPORTANT: This allows WebGL/Sensors on mobile vvv
-                    allow="fullscreen; accelerometer; gyroscope; magnetometer; execution-while-out-of-viewport; execution-while-not-rendered"
-                    style={{ 
-                        pointerEvents: 'auto', 
-                        width: '100%', 
-                        height: '100%', 
-                        border: 'none',
-                        position: 'absolute',
-                        top: 0,
-                        left: 0
-                    }} 
-                />
-            </div>
-            
-            <div className="absolute bottom-16 left-0 right-0 text-center pointer-events-none px-4 z-10">
-                <div className="inline-flex flex-col items-center gap-3">
-                    <div className="text-[#81D8D0] font-mono text-xs md:text-sm tracking-[0.2em] animate-pulse">
-                        SYSTEM INITIALIZATION...
-                    </div>
-                    {/* Progress Bar: 5 Seconds Duration */}
-                    <div className="w-48 md:w-64 h-1 bg-white/10 rounded-full overflow-hidden">
-                        <motion.div 
-                            initial={{ width: 0 }}
-                            animate={{ width: "100%" }}
-                            transition={{ duration: 5, ease: "linear" }}
-                            className="h-full bg-[#81D8D0]"
-                        />
-                    </div>
-                </div>
-            </div>
-        </motion.div>
-    );
-};
-// ==========================================
-// 4. MAIN APP
-// ==========================================
 /** Sur le serveur, la page est rendue sans écran de chargement ni lecteur : le texte complet, rien d'autre. */
 const SSR = import.meta.env.SSR;
 
@@ -174,7 +117,7 @@ export default function App({ initialLang, initialProjects = SNAPSHOT }) {
       <main>
         
         {/* HERO */}
-        <ImpactStory lang={lang}>
+        <ImpactStory lang={lang} badge={<Identity lang={lang} drop={!loading} className="relative z-20 -mt-[34svh] h-[56svh] lg:absolute lg:right-10 lg:top-0 lg:mt-0 lg:h-screen lg:w-[46%]" />}>
           <h1 className="text-[3.9rem] md:text-8xl xl:text-[7.25rem] font-semibold tracking-[-0.045em] text-text leading-[0.94]">{profileData.name}</h1>
           <p className="mt-4 md:mt-6 text-[1.375rem] md:text-[1.75rem] font-semibold leading-tight tracking-[-0.018em] text-text text-balance">{profileData.title}</p>
           <p className="mt-1.5 text-lg md:text-xl text-muted">{t.availability}</p>
@@ -192,7 +135,7 @@ export default function App({ initialLang, initialProjects = SNAPSHOT }) {
         <Projects title={t.selectedWork} items={projects.map((p) => inLang(p, lang))} lang={lang} openLightbox={openLightbox} />
         <Education title={t.education} schools={getEducation(lang)} />
         <Certifications title={t.certifications} more={t.moreCerts} less={t.less} valid={t.validUntil} lang={lang} groups={CERTIFICATIONS} />
-        <Contact title={t.contactTitle} text={t.contactDesc} profile={profileData} lang={lang} onAdmin={handleAdminClick} />
+        <Contact title={t.contactTitle} profile={profileData} lang={lang} onAdmin={handleAdminClick} />
       </main>
 
       {/* --- LIGHTBOX --- */}

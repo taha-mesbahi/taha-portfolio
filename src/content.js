@@ -22,7 +22,6 @@ export const TRANSLATIONS = {
     less: 'Réduire',
     waiting: "Chargement des projets",
     contactTitle: "Contact",
-    contactDesc: "Une question technique, un retour sur un projet open source ou l’envie d’échanger ? Écrivez-moi.",
     nav: { profile: "Profil", openSource: "Open source", sites: "Sites", work: "Projets", exp: "Parcours", stack: "Compétences", contact: "Contact" }
   },
   en: {
@@ -46,7 +45,6 @@ export const TRANSLATIONS = {
     less: 'Show less',
     waiting: "Loading projects",
     contactTitle: "Contact",
-    contactDesc: "A technical question, feedback on an open source project, or just want to talk? Get in touch.",
     nav: { profile: "Profile", openSource: "Open source", sites: "Websites", work: "Projects", exp: "Experience", stack: "Skills", contact: "Contact" }
   }
 };
@@ -69,8 +67,8 @@ export const getExperiences = (lang) => {
     return [
       {
         company: "IDEA Informatique", shape: "register", year: 2026,
-        logo: null,
-        link: null,
+        logo: "logos/idea-informatique.webp", wide: true,
+        link: "https://www.idea-informatique.fr/",
         role: "Lead Software Engineer & Technical Product Owner",
         period: isEn ? "Oct. 2026 — Today" : "Oct. 2026 — Aujourd’hui",
         location: "Montpellier",

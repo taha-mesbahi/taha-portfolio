@@ -80,7 +80,7 @@ function Count({ step, lang, color }) {
 }
 
 /** `children` est le texte d'accueil : il partage la scène avec les chiffres. */
-export default function ImpactStory({ lang, children }) {
+export default function ImpactStory({ lang, children, badge }) {
   const t = STORY[lang];
   const story = useRef(null);
   const go = (e, id) => { e.preventDefault(); document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' }); };
@@ -89,6 +89,7 @@ export default function ImpactStory({ lang, children }) {
       <div className="sticky top-0 z-10 h-[34svh] -mx-5 md:-mx-10 bg-gradient-to-b from-ink from-90% to-transparent pointer-events-none lg:order-2 lg:mx-0 lg:h-screen lg:bg-none print:hidden">
         <Dots story={story} />
       </div>
+      {badge}
       <div className="lg:order-1">
         <section id="about" data-step="0" className="flex flex-col justify-center pt-3 pb-[18svh] lg:min-h-screen lg:py-24">{children}</section>
         <section id="impact" aria-label={t.label}>

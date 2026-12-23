@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>404 | Taha Mesbahi</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
+    <script>
+      (function () { var t = null; try { t = localStorage.getItem('tm_theme'); } catch (e) {} t = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = t; document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#000000' : '#ffffff'; })();
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1><span class="sr">404. Page not found.</span>
+        <span class="digits" aria-hidden="true"><b>4</b><span class="world"><b class="zero">0</b><canvas id="planet"></canvas><i id="hat"></i></span><b>4</b></span>
+      </h1>
+      <p id="when">Page not found</p>
+      <p id="joke" aria-live="polite">This address does not exist.</p>
+      <div class="ruler" hidden><canvas id="ruler" aria-hidden="true"></canvas><input id="time" type="range" min="0" max="7" step="0.01" value="0" /></div>
+      <nav><a class="home" id="home" href="/">Back to the portfolio</a><a id="other" href="/fr/" lang="fr">Retour au portfolio</a></nav>
+    </main>
+    <canvas id="paper" aria-hidden="true"></canvas>
+    <script type="module" src="/src/lost/main.js"></script>
+  </body>
+</html>

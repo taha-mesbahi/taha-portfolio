@@ -3,8 +3,10 @@ import { ArrowUpRight, ChevronDown, FileText } from 'lucide-react';
 import FooterName from './FooterName';
 import { PrivacyLink } from './Consent';
 import { hue, Reveal, Stage } from './Objects';
+import { hasLogo, StackLogo } from './stack';
 import { Heading, Section } from './ui';
 import Compare from './Compare';
+import ContactBadge from './ContactBadge';
 import { Shot, useViewer } from './Shots';
 
 const asset = (path) => import.meta.env.BASE_URL + path.replace(/^\/+/, '');
@@ -56,6 +58,9 @@ export function OpenSource({ title, t, lang, items }) {
 
 // ---------- Compétences : une grille, un objet par domaine ----------
 
+// Un logo par outil reconnu, sans doublon
+const logos = (items) => [...new Set(items)].filter((n) => hasLogo(n) && n !== 'React Native' && n !== 'Firestore').slice(0, 12);
+
 export function Skills({ title, groups, objects }) {
   return (
     <Section id="skills" tinted>
@@ -69,6 +74,7 @@ export function Skills({ title, groups, objects }) {
               <div className="lg:px-8 lg:pb-9">
                 <h3 className="text-xl md:text-2xl font-semibold tracking-[-0.018em] text-text">{group}</h3>
                 <p className="mt-1.5 lg:mt-2.5 text-base md:text-[1.0625rem] leading-relaxed text-muted">{items.join(', ')}</p>
+                {logos(items).length > 0 && <div aria-hidden="true" className="mt-4 flex flex-wrap gap-2">{logos(items).map((n) => <span key={n} className={`grid h-10 place-items-center rounded-xl bg-text/[0.05] ${n.startsWith('Oracle') ? 'w-[74px]' : 'w-10'}`}><StackLogo name={n} className={n.startsWith('Oracle') ? 'w-[54px]' : 'h-[22px] w-[22px]'} /></span>)}</div>}
               </div>
             </li>
           );
@@ -105,10 +111,10 @@ function RollingNumber({ value, style }) {
   );
 }
 
-const Logo = ({ name, logo }) => {
+const Logo = ({ name, logo, wide }) => {
   const [failed, setFailed] = useState(false);
   if (!logo || failed) return null;
-  return <img src={asset(logo)} alt="" loading="lazy" onError={() => setFailed(true)} className="h-11 w-11 rounded-xl bg-white object-contain p-1.5 shrink-0 shadow-float" />;
+  return <img src={asset(logo)} alt="" loading="lazy" onError={() => setFailed(true)} className={`${wide ? 'h-[52px] w-[116px] px-2.5 py-1.5' : 'h-11 w-11 p-1.5'} rounded-xl bg-white object-contain shrink-0 shadow-float`} />;
 };
 
 /** Colonne fixe à gauche, liste à droite. */
@@ -149,8 +155,8 @@ export function Experience({ title, more, less, items }) {
         {items.map((job, i) => (
           <li key={job.company} data-rank={i} className={step(i === active)}>
             <Reveal name={job.shape} className="lg:hidden h-60 mb-4" />
-            <div className="flex items-start gap-4">
-              <Logo name={job.company} logo={job.logo} />
+            <div className={`flex items-start gap-4 ${job.wide ? 'flex-col' : ''}`}>
+              <Logo name={job.company} logo={job.logo} wide={job.wide} />
               <div>
                 <h3 className="text-2xl md:text-[1.75rem] font-semibold tracking-[-0.018em] text-text leading-tight text-balance">{job.role}</h3>
                 <p className="mt-1.5 text-[1.0625rem] text-muted">{job.link ? <a href={job.link} target="_blank" rel="noopener noreferrer" className="link focus-ring">{job.company}</a> : <span className="font-medium text-text">{job.company}</span>}, {job.location}</p>
@@ -260,30 +266,11 @@ export function Education({ title, schools }) {
 
 // ---------- Contact et pied de page ----------
 
-export function Contact({ title, text, profile, lang, onAdmin }) {
-  const rows = [
-    ['WhatsApp', profile.phone, `https://wa.me/${profile.whatsapp}`],
-    ['LinkedIn', 'tahamesbahi', profile.linkedin],
-    ['GitHub', 'taha-mesbahi', profile.github],
-  ];
+export function Contact({ title, profile, lang, onAdmin }) {
   return (
     <div className="bg-panel">
       <Section id="contact">
-        <Reveal name="letter" className="mb-8 h-64 md:h-[440px]" />
-        <Heading center>{title}</Heading>
-        <div className="-mt-6 md:-mt-12 text-center">
-          <p className="mx-auto max-w-2xl text-xl md:text-2xl leading-relaxed text-muted text-balance">{text}</p>
-          <a href={`mailto:${profile.email}`} className="focus-ring mt-9 inline-flex min-h-[56px] max-w-full items-center rounded-full bg-text px-6 sm:px-8 text-[1.0625rem] sm:text-xl font-medium text-ink transition-transform duration-300 hover:scale-[1.03] motion-reduce:transition-none">{profile.email}</a>
-        </div>
-        <ul className="mt-14 md:mt-20 grid gap-4 md:grid-cols-3">
-          {rows.map(([name, value, url]) => (
-            <li key={name}>
-              <a href={url} target="_blank" rel="noopener noreferrer" className="focus-ring group flex items-center justify-between gap-4 rounded-[24px] bg-card px-7 py-6 shadow-card transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none">
-                <span><span className="block text-xl font-semibold tracking-[-0.018em] text-text">{name}</span><span className="block text-[1.0625rem] text-muted">{value}</span></span><ArrowUpRight size={22} aria-hidden="true" className="shrink-0 text-muted group-hover:text-text" />
-              </a>
-            </li>
-          ))}
-        </ul>
+        <ContactBadge profile={profile} lang={lang} heading={<Heading>{title}</Heading>} />
       </Section>
       <footer className="wrap pb-28">
         <FooterName name={profile.name} />
