@@ -106,7 +106,7 @@ export function runScene(el, build, paint) {
     const ratio = Math.min(2, window.devicePixelRatio || 1); if (!el.clientWidth || !el.clientHeight) return;
     w = el.clientWidth; h = el.clientHeight; el.width = Math.round(w * ratio); el.height = Math.round(h * ratio); ctx.setTransform(ratio, 0, 0, ratio, 0, 0); build(w, h); ready = true;
   };
-  const tick = (time) => { frame = 0; if (!visible) return; if (ready) paint(ctx, w, h, time, Math.min(50, time - last)); last = time; frame = requestAnimationFrame(tick); };
+  const tick = (time) => { frame = 0; if (!visible) return; if (ready) paint(ctx, w, h, time, Math.min(400, time - last)); last = time; frame = requestAnimationFrame(tick); };
   const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !frame) frame = requestAnimationFrame(tick); }, { rootMargin: '80px' });
   const sized = new ResizeObserver(resize); resize(); seen.observe(el); sized.observe(el);
   return () => { cancelAnimationFrame(frame); visible = false; seen.disconnect(); sized.disconnect(); };
