@@ -10,6 +10,7 @@ import { FIT } from './fit';
 import { SCENE } from './scene';
 
 const $ = (id) => document.getElementById(id), tell = (word) => window.parent !== window && window.parent.postMessage(`robot:${word}`, '*');
+tell('la');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, light = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
 const shift = (x, y, z, sx = 1, sy = sx, sz = sx) => new Float32Array([sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, x, y, z, 1]), roll = (a) => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); };
 
