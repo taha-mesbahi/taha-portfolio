@@ -164,7 +164,7 @@ export function createHat({ head, fitting, light = false }) {
 
   const id = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
   const use = (name, set) => { const { p, u } = programs[name]; gl.useProgram(p); for (const [k, v] of Object.entries(set)) { const l = u[k]; if (!l) continue; if (typeof v === 'number') gl.uniform1f(l, v); else if (v.length === 16) gl.uniformMatrix4fv(l, false, v); else if (v.length === 9) gl.uniformMatrix3fv(l, false, v); else if (v.length === 2) gl.uniform2fv(l, v); else gl.uniform3fv(l, v); } };
-  const paint = (m) => { gl.bindVertexArray(m.vao); if (m.instanced) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, SEG * 2, m.n); else gl.drawElements(gl.TRIANGLES, m.n, m.type, 0); };
+  let share = 1; const paint = (m) => { gl.bindVertexArray(m.vao); if (m.instanced) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, SEG * 2, Math.round(m.n * share)); else gl.drawElements(gl.TRIANGLES, m.n, m.type, 0); };
   const flat = (K) => new Float32Array(K.flat());
 
   // ---------- la pointe : cinq masses reliées, avec de l'inertie et du poids ----------
@@ -191,9 +191,10 @@ export function createHat({ head, fitting, light = false }) {
   return {
     canvas, reset() { X = null; },
     /**
-     * `model` : bonnet vers monde. `view` et `lens` : la caméra du robot. `box` : zone de l'écran à dessiner { x, y, size } en points, `w` × `h` l'écran, `scale` pixels par point.
+     * `model` : bonnet vers monde. `view` et `lens` : la caméra du robot. `box` : zone de l'écran à dessiner { x, y, size } en points, `w` × `h` l'écran, `scale` pixels par point, `share` la part de poils à dessiner.
      */
-    draw({ dt, model, view, lens, lift = 0, press = 1, box, w, h, scale }) {
+    draw({ dt, model, view, lens, lift = 0, press = 1, box, w, h, scale, share: part = 1 }) {
+      share = part; const thick = 1 / Math.sqrt(share);
       const size = Math.round(Math.min(1500, box.size * scale)); if (canvas.width !== size) canvas.width = canvas.height = size;
       const pose = rigid(model), points = swing(dt, pose, lift), L = spine(points.slice(0, 7)), S = { C: flat(L.C), T: flat(L.T), A: flat(L.A) };
       // Projection recadrée sur la zone du bonnet
@@ -211,8 +212,8 @@ export function createHat({ head, fitting, light = false }) {
       const same = { clip, turn, lamp, ...S }, room = new Float32Array([size / 2, size / 2]), fine = (size / box.size) * (box.size / 5.2) / 100;
       use('cloth', same); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); paint(M.cloth); gl.disable(gl.CULL_FACE); use('solid', { ...same, place: id, mode: 0 }); paint(M.ring); use('solid', { place: tip }); paint(M.core);
       const fall = unspin(pose, [0, -1, 0]);
-      use('hair', { ...same, view: room, fall, skin: 1, wide: 0.3 * fine, tint: [0.62, 0.012, 0.02], place: id }); paint(M.down);
-      use('hair', { skin: 0, wide: (light ? 0.95 : 0.66) * fine, tint: [0.95, 0.94, 0.925], place: id }); paint(M.rim); use('hair', { place: tip }); paint(M.ball);
+      use('hair', { ...same, view: room, fall, skin: 1, wide: 0.3 * fine * thick, tint: [0.62, 0.012, 0.02], place: id }); paint(M.down);
+      use('hair', { skin: 0, wide: (light ? 0.95 : 0.66) * fine * thick, tint: [0.95, 0.94, 0.925], place: id }); paint(M.rim); use('hair', { place: tip }); paint(M.ball);
       return canvas;
     },
     drop() { gl.getExtension('WEBGL_lose_context')?.loseContext(); },

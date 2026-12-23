@@ -27,14 +27,16 @@ async function load() {
 }
 
 function dress(app) {
-  const head = app._scene.getObjectByName('Head'), skull = app._scene.getObjectByName('Head 2'), shape = skull.geometry, at = shape.attributes.position.array; shape.computeBoundingBox(); const wide = shape.boundingBox.max.x - shape.boundingBox.min.x;
-  const inverse = times(times(roll(-FIT.lean), shift(0, 0, 0, 1 / FIT.size)), shift(...FIT.at.map((v) => -v))), hat = createHat({ head: { position: at, index: Uint32Array.from(shape.index.array) }, fitting: times(inverse, skull.matrix.elements), light });
+  const skull = app._scene.getObjectByName('Head 2'), shape = skull.geometry;
+  const inverse = times(times(roll(-FIT.lean), shift(0, 0, 0, 1 / FIT.size)), shift(...FIT.at.map((v) => -v))), hat = createHat({ head: { position: shape.attributes.position.array, index: Uint32Array.from(shape.index.array) }, fitting: inverse, light });
   const paper = createPaper({ rate: 46 }), begun = performance.now(), UP = 2.14; // une largeur de tête, en rayons de bourrelet
-  let last = begun, lift = 7.3, speed = 0, lean = 0.5, tilt = 0, hits = 0, landed = still, squash = 0, press = 0; if (still) { lift = 0; lean = FIT.lean; }
+  let last = begun, lift = 7.3, speed = 0, lean = 0.5, tilt = 0, hits = 0, landed = still, squash = 0, press = 0, pace = 16, frames = 0, share = 1; if (still) { lift = 0; lean = FIT.lean; }
 
   return (now) => {
+    // Sur un appareil lent, moins de poils plutôt que des saccades
+    pace += (Math.min(120, now - last) - pace) * 0.08; if (++frames > 24 && pace > 30 && share > 0.35) { share *= 0.7; frames = 0; }
     const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now; const { ctx, w, h } = fit($('decor')), scale = $('decor').width / w;
-    const eye = app._camera.matrixWorldInverse.elements, lens = app._camera.projectionMatrix.elements, H = head.matrixWorld.elements, size = Math.hypot(H[0], H[1], H[2]);
+    const eye = app._camera.matrixWorldInverse.elements, lens = app._camera.projectionMatrix.elements, H = skull.matrixWorld.elements, size = Math.hypot(H[0], H[1], H[2]);
     const seen = (p) => { const m = times(lens, eye), q = [0, 1, 3].map((r) => m[r] * p[0] + m[4 + r] * p[1] + m[8 + r] * p[2] + m[12 + r]); return { x: (q[0] / q[2] * 0.5 + 0.5) * w, y: (0.5 - (q[1] / q[2]) * 0.5) * h, k: (lens[5] * h) / 2 / q[2] }; };
 
     // Le bonnet tombe dès que le robot est là, rebondit à peine et se tasse
@@ -51,7 +53,7 @@ function dress(app) {
     // Les confettis, eux, ne tournent pas avec la tête
     const base = seen([H[12], H[13] + FIT.at[1] * size, H[14]]), view = { x: base.x, y: base.y, unit: unit * UP, far: (1.55 * h) / (unit * UP), last: 0.155 * h };
     paper.step(dt, view, w, h); paper.draw(ctx, view, w, h, false);
-    if (hat && box.y + box.size / 2 > 0) ctx.drawImage(hat.draw({ dt, model, view: eye, lens, lift, press: Math.max(0, 1 - lift * 1.6), box, w, h, scale }), box.x - box.size / 2, box.y - box.size / 2, box.size, box.size);
+    if (hat && box.y + box.size / 2 > 0) ctx.drawImage(hat.draw({ dt, model, view: eye, lens, lift, press: Math.max(0, 1 - lift * 1.6), box, w, h, scale, share }), box.x - box.size / 2, box.y - box.size / 2, box.size, box.size);
     paper.draw(ctx, view, w, h, true);
   };
 }
