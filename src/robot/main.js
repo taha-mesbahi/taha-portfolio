@@ -31,22 +31,25 @@ function dress(app) {
   const skull = app._scene.getObjectByName('Head 2'), shape = skull.geometry;
   const inverse = times(times(roll(-FIT.lean), shift(0, 0, 0, 1 / FIT.size)), shift(...FIT.at.map((v) => -v))), hat = createHat({ head: { position: shape.attributes.position.array, index: Uint32Array.from(shape.index.array) }, fitting: inverse, light });
   const paper = createPaper({ rate: 46 }), begun = performance.now(), UP = 2.14; // une largeur de tête, en rayons de bourrelet
-  let last = begun, lift = 7.3, speed = 0, lean = 0.5, tilt = 0, hits = 0, landed = still, squash = 0, press = 0, pace = 16, frames = 0, share = 1; if (still) { lift = 0; lean = FIT.lean; }
+  let last = begun, lift = 4.2, speed = 0, lean = 0.5, tilt = 0, hits = 0, landed = still, squash = 0, press = 0, pace = 16, frames = 0, share = 1; if (still) { lift = 0; lean = FIT.lean; }
 
   return (now) => {
     // Sur un appareil lent, moins de poils plutôt que des saccades
     pace += (Math.min(120, now - last) - pace) * 0.08; if (++frames > 24 && pace > 30 && share > 0.35) { share *= 0.7; frames = 0; }
-    const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now; const { ctx, w, h } = fit($('decor')), scale = $('decor').width / w;
+    const gap = Math.min(0.5, Math.max(0.001, (now - last) / 1000)), dt = Math.min(0.05, gap); last = now; const { ctx, w, h } = fit($('decor')), scale = $('decor').width / w;
     const eye = app._camera.matrixWorldInverse.elements, lens = app._camera.projectionMatrix.elements, H = skull.matrixWorld.elements, size = Math.hypot(H[0], H[1], H[2]);
     const seen = (p) => { const m = times(lens, eye), q = [0, 1, 3].map((r) => m[r] * p[0] + m[4 + r] * p[1] + m[8 + r] * p[2] + m[12 + r]); return { x: (q[0] / q[2] * 0.5 + 0.5) * w, y: (0.5 - (q[1] / q[2]) * 0.5) * h, k: (lens[5] * h) / 2 / q[2] }; };
 
-    // Le bonnet tombe dès que le robot est là, rebondit à peine et se tasse
-    if (!landed && now - begun > 380) {
-      speed += 23.5 * dt; lift -= speed * dt;
-      if (lift <= 0) { lift = 0; press += speed * 0.2; if (!hits) { paper.burst(0, -0.9, 0.1, 85, 8.5); tilt -= 2.2; } hits += 1; speed *= -0.16; if (hits > 2) { landed = true; speed = 0; } }
+    // Le bonnet tombe dès que le robot est là, rebondit à peine et se tasse. Calculé en temps réel, même si l'affichage est lent
+    const steps = Math.max(1, Math.ceil(gap / 0.008)), k = gap / steps;
+    for (let i = 0; i < steps; i++) {
+      if (!landed && now - begun > 60) {
+        speed += 34 * k; lift -= speed * k;
+        if (lift <= 0) { lift = 0; press += speed * 0.2; if (!hits) { paper.burst(0, -0.9, 0.1, 85, 8.5); tilt -= 2.2; } hits += 1; speed *= -0.16; if (hits > 2) { landed = true; speed = 0; } }
+      }
+      if (hits) { tilt += ((FIT.lean - lean) * 90 - tilt * 9) * k; lean += tilt * k; }
+      press += (-squash * 420 - press * 17) * k; squash += press * k;
     }
-    if (hits) { tilt += ((FIT.lean - lean) * 90 - tilt * 9) * dt; lean += tilt * dt; }
-    for (let i = 0; i < 2; i++) { press += (-squash * 420 - press * 17) * (dt / 2); squash += press * (dt / 2); }
 
     // Le bonnet est attaché à la tête : même rotation, même recul de caméra
     const fitted = times(times(shift(...FIT.at), roll(lean)), shift(0, 0, 0, FIT.size * (1 + squash * 0.4), FIT.size * (1 - squash), FIT.size * (1 + squash * 0.4))), model = times(shift(0, lift * FIT.size * size, 0), times(H, fitted));
@@ -59,10 +62,14 @@ function dress(app) {
   };
 }
 
-try {
-  const { app, data } = await load(); let after = null, drawn = 0; const paint = app.render;
-  // Le décor est dessiné juste après le robot, dans la même image : le bonnet n'a jamais de retard
-  app.render = (t) => { paint(t); if (after) { drawn = performance.now(); after(drawn); } };
-  await app.start(data); after = dress(app); tell('pret');
-  const guard = () => { const now = performance.now(); if (now - drawn > 60) { drawn = now; after(now); } requestAnimationFrame(guard); }; requestAnimationFrame(guard);
-} catch (error) { console.warn(error); tell('panne'); }
+// Dans une fonction, jamais au premier niveau du fichier : sinon Safari peut figer la page quand le cadre est retiré pendant le téléchargement
+async function start() {
+  try {
+    const { app, data } = await load(); let after = null, drawn = 0; const paint = app.render;
+    // Le décor est dessiné juste après le robot, dans la même image : le bonnet n'a jamais de retard
+    app.render = (t) => { paint(t); if (after) { drawn = performance.now(); after(drawn); } };
+    await app.start(data); after = dress(app); tell('pret');
+    const guard = () => { const now = performance.now(); if (now - drawn > 60) { drawn = now; after(now); } requestAnimationFrame(guard); }; requestAnimationFrame(guard);
+  } catch (error) { console.warn(error); tell('panne'); }
+}
+start();

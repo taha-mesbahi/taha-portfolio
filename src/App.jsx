@@ -1,6 +1,6 @@
 import { MessageCircle, Moon, Sun, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react"
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from "framer-motion";
 import Consent from './Consent';
 import ImpactStory from './ImpactStory';
@@ -21,7 +21,7 @@ const SSR = import.meta.env.SSR;
 
 export default function App({ initialLang, initialProjects = SNAPSHOT }) {
   
-  const [loading, setLoading] = useState(!SSR);
+  const [loading, setLoading] = useState(!SSR), dressedAt = useRef(0);
   const [lang, setLang] = useState(() => initialLang || firstLang());
   const theme = useTheme();
   const [projects, setProjects] = useState(initialProjects);
@@ -37,8 +37,10 @@ export default function App({ initialLang, initialProjects = SNAPSHOT }) {
 
   // Initialization
   useEffect(() => {
-    // Timer set to exactly 5000ms (5s)
-    const timer = setTimeout(() => { uncover(); setLoading(false); }, 5000);
+    // L'écran de chargement dure 5 secondes. Pendant les fêtes, si le robot est arrivé tard, on laisse le temps de voir son bonnet, 7,5 secondes au plus
+    const begun = performance.now(); let timer = 0;
+    const finish = () => { const left = Math.min(dressedAt.current + 2600, begun + 7500) - performance.now(); if (dressedAt.current && left > 30) { timer = setTimeout(finish, left); return; } uncover(); setLoading(false); };
+    timer = setTimeout(finish, 5000);
 
     // Les textes des projets sont déjà dans la page. La base ne sert qu'à les rafraîchir et à ajouter les images.
     let stop, alive = true;
@@ -91,7 +93,7 @@ export default function App({ initialLang, initialProjects = SNAPSHOT }) {
       {!SSR && <Consent lang={lang} ready={!loading} />}
 
       <AnimatePresence>
-        {loading && <LoadingScreen />}
+        {loading && <LoadingScreen onDressed={() => { dressedAt.current = performance.now(); }} />}
       </AnimatePresence>
 
       {/* --- NAVIGATION --- */}

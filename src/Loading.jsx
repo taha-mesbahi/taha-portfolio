@@ -9,11 +9,12 @@ import { SCENE } from './robot/scene';
 */
 const FESTIVE = !import.meta.env.SSR && isChristmas();
 
-export default function LoadingScreen() {
+/** `onDressed` : appelé quand le robot et son bonnet sont prêts. */
+export default function LoadingScreen({ onDressed }) {
   const frame = useRef(null), alive = useRef(false), [dressed, setDressed] = useState(FESTIVE);
   useEffect(() => {
     if (!dressed) return undefined;
-    const hear = (e) => { if (e.source !== frame.current?.contentWindow) return; if (e.data === 'robot:la') alive.current = true; if (e.data === 'robot:panne') setDressed(false); };
+    const hear = (e) => { if (e.source !== frame.current?.contentWindow) return; if (e.data === 'robot:la') alive.current = true; if (e.data === 'robot:panne') setDressed(false); if (e.data === 'robot:pret') onDressed?.(); };
     window.addEventListener('message', hear); return () => window.removeEventListener('message', hear);
   }, [dressed]);
   return (
@@ -21,7 +22,7 @@ export default function LoadingScreen() {
       {dressed
         ? <iframe key="fetes" ref={frame} src={`${import.meta.env.BASE_URL}robot.html`} title="Loading Robot" sandbox="allow-scripts"
             // Page chargée mais muette : retour au robot d'origine
-            onLoad={() => setTimeout(() => { if (!alive.current) setDressed(false); }, 300)}
+            onLoad={() => setTimeout(() => { if (!alive.current) setDressed(false); }, 1500)}
             className="absolute inset-0 h-full w-full border-0" />
         : <iframe key="robot" src={SCENE} title="Loading Robot"
             // Capteurs nécessaires au rendu 3D sur mobile
