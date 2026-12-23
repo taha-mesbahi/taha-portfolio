@@ -214,7 +214,7 @@ export function Contact({ title, text, profile, lang, onAdmin }) {
           ))}
         </ul>
       </section>
-      <footer className="pt-10 pb-28 md:pb-10">
+      <footer className="pt-10 pb-28">
         <FooterName name={profile.name} />
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
           <span>{profile.location}, {new Date().getFullYear()}</span>
