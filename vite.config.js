@@ -1,14 +1,14 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react()],
   base: '/taha-portfolio/',
   build: {
-    outDir: 'dist',
+    outDir: isSsrBuild ? '.ssr' : 'dist',
     assetsDir: 'assets_debug',
     emptyOutDir: true,
-    minify: false,          // ❌ Pas de minification -> code lisible
-    sourcemap: true,        // 🧭 Ajoute une carte des sources pour déboguer
+    copyPublicDir: !isSsrBuild,
+    sourcemap: !isSsrBuild, // Le code est compressé pour charger plus vite ; la carte permet toujours de le lire et de déboguer
   },
-})
+}))

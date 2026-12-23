@@ -1,6 +1,9 @@
 import React, { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 
+/** Vrai si rien ne doit bouger : réglage de l'appareil, ou rendu de la page complète pour les robots. */
+export const useStill = () => { const reduced = useReducedMotion(); return import.meta.env.SSR || reduced; };
+
 /** Bande de page pleine largeur. `tinted` : fond gris clair, une section sur deux. */
 export const Section = ({ id, tinted, children }) => (
   <section id={id} className={`py-24 md:py-40 ${tinted ? 'bg-panel' : ''}`}><div className="wrap">{children}</div></section>
@@ -9,7 +12,7 @@ export const Section = ({ id, tinted, children }) => (
 /** Titre de section : il grandit et s'éclaire en entrant dans l'écran. */
 export function Heading({ children, center }) {
   const ref = useRef(null);
-  const reduced = useReducedMotion();
+  const reduced = useStill();
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start 1', 'start 0.68'] });
   const opacity = useTransform(p, [0, 1], [0.08, 1]), y = useTransform(p, [0, 1], [56, 0]), scale = useTransform(p, [0, 1], [0.92, 1]);
   return (
@@ -27,7 +30,7 @@ function Word({ p, from, to, children }) {
 /** Texte qui s'éclaire mot par mot au défilement. */
 export function Words({ children, className }) {
   const ref = useRef(null);
-  const reduced = useReducedMotion();
+  const reduced = useStill();
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start 0.82', 'end 0.52'] });
   const words = children.split(' ');
   return (

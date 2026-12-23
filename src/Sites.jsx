@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { Heading, Section, Words } from './ui';
+import { Heading, Section, Words, useStill } from './ui';
 
-const SITES = [
+export const SITES = [
   { id: 'planet', name: 'Planet Food', city: 'Elbeuf', url: 'https://planetfood-elbeuf.fr/', heights: [5908, 3132, 1560],
     fr: ['Accueil animé au défilement, carte illustrée et commande personnalisée.', 'accueil et carte', 'burgers', 'personnalisation'], en: ['Scroll-animated home page, illustrated menu and custom orders.', 'home and menu', 'burgers', 'customization'] },
   { id: 'chb', name: 'CHB', city: 'Elbeuf', url: 'https://chb-elbeuf.com/', heights: [5908, 4220, 1165],
@@ -43,7 +43,7 @@ function Phone({ site, i, label, lang, onOpen }) {
     <button type="button" onClick={onOpen} onPointerMove={take} onPointerLeave={release} aria-label={`${TEXT[lang].open}, ${site.name} : ${label}`}
       className="focus-ring shrink-0 w-[212px] sm:w-[236px] rounded-[38px] bg-[#1d1d1f] p-[7px] shadow-phone transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-2 motion-reduce:transition-none">
       <span ref={view} className="no-scrollbar block h-[430px] sm:h-[478px] overflow-hidden rounded-[31px]" style={reduced ? { overflowY: 'auto' } : undefined}>
-        <img src={file(site.id, i)} alt="" width="390" height={site.heights[i]} loading="lazy" decoding="async" className="block w-full h-auto" />
+        <img src={file(site.id, i)} alt={`${site.name}, ${site.city} : ${label}`} width="390" height={site.heights[i]} loading="lazy" decoding="async" className="block w-full h-auto" />
       </span>
     </button>
   );
@@ -52,13 +52,13 @@ function Phone({ site, i, label, lang, onOpen }) {
 /** Les trois téléphones partent empilés et s'écartent au défilement. */
 function Fan({ children }) {
   const ref = useRef(null);
-  const reduced = useReducedMotion();
-  const [wide, setWide] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
+  const still = useStill();
+  const [wide, setWide] = useState(() => !import.meta.env.SSR && window.matchMedia('(min-width: 1024px)').matches);
   useEffect(() => { const m = window.matchMedia('(min-width: 1024px)'), on = () => setWide(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start 1', 'start 0.32'] });
   const left = { x: useTransform(p, [0, 1], [190, 0]), rotate: useTransform(p, [0, 1], [-11, 0]), scale: useTransform(p, [0, 1], [0.86, 1]) };
   const right = { x: useTransform(p, [0, 1], [-190, 0]), rotate: useTransform(p, [0, 1], [11, 0]), scale: useTransform(p, [0, 1], [0.86, 1]) };
-  const styles = wide && !reduced ? [left, { zIndex: 1 }, right] : [];
+  const styles = wide && !still ? [left, { zIndex: 1 }, right] : [];
   return (
     <div ref={ref} className="no-scrollbar -mx-5 px-5 py-6 md:-mx-10 md:px-10 lg:m-0 lg:p-0 flex gap-5 lg:gap-6 overflow-x-auto snap-x snap-mandatory lg:overflow-visible">
       {React.Children.map(children, (child, i) => <motion.div style={styles[i]} className="relative shrink-0 snap-center">{child}</motion.div>)}

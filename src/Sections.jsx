@@ -41,20 +41,20 @@ export function Skills({ title, groups, objects }) {
   return (
     <Section id="skills" tinted>
       <Heading>{title}</Heading>
-      <dl className="grid gap-4 md:gap-5 lg:grid-cols-6">
+      <ul className="grid gap-4 md:gap-5 lg:grid-cols-6">
         {Object.entries(groups).map(([group, items], i) => {
           const large = i % 5 < 2;
           return (
-            <div key={group} className={`${large ? 'lg:col-span-3' : 'lg:col-span-2'} grid grid-cols-[104px_1fr] sm:grid-cols-[180px_1fr] lg:flex lg:flex-col items-center lg:items-stretch gap-4 lg:gap-0 rounded-[24px] md:rounded-[30px] bg-card shadow-card p-4 lg:p-0`}>
+            <li key={group} className={`${large ? 'lg:col-span-3' : 'lg:col-span-2'} grid grid-cols-[104px_1fr] sm:grid-cols-[180px_1fr] lg:flex lg:flex-col items-center lg:items-stretch gap-4 lg:gap-0 rounded-[24px] md:rounded-[30px] bg-card shadow-card p-4 lg:p-0`}>
               <Reveal name={objects[i]} fill={0.84} className={`h-[104px] sm:h-[180px] ${large ? 'lg:h-[320px]' : 'lg:h-[240px]'}`} />
               <div className="lg:px-8 lg:pb-9">
-                <dt className="text-xl md:text-2xl font-semibold tracking-[-0.018em] text-text">{group}</dt>
-                <dd className="mt-1.5 lg:mt-2.5 text-base md:text-[1.0625rem] leading-relaxed text-muted">{items.join(', ')}</dd>
+                <h3 className="text-xl md:text-2xl font-semibold tracking-[-0.018em] text-text">{group}</h3>
+                <p className="mt-1.5 lg:mt-2.5 text-base md:text-[1.0625rem] leading-relaxed text-muted">{items.join(', ')}</p>
               </div>
-            </div>
+            </li>
           );
         })}
-      </dl>
+      </ul>
     </Section>
   );
 }
@@ -74,11 +74,12 @@ function useActive(count) {
 }
 
 function RollingNumber({ value, style }) {
+  if (import.meta.env.SSR) return null;
   return (
     <div aria-hidden="true" style={style} className="flex h-[1em] overflow-hidden text-[5.5rem] xl:text-[6.5rem] leading-none font-semibold tracking-[-0.05em] tabular-nums transition-colors duration-700">
       {String(value).split('').map((d, i, all) => (
         <span key={all.length - i} className="flex flex-col transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none" style={{ transform: `translateY(-${d}em)` }}>
-          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <span key={n} className="h-[1em]">{n}</span>)}
+          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <span key={n} data-n={n} className="h-[1em] before:content-[attr(data-n)]" />)}
         </span>
       ))}
     </div>
@@ -180,11 +181,12 @@ const PROJECT_OBJECTS = [[/leak|osint|recherche|search/i, 'search'], [/esd|cyber
 const objectFor = (p) => PROJECT_OBJECTS.find(([test]) => test.test(p.name))?.[1] || 'code';
 
 /** Tant que l'image du projet ne répond pas, l'objet tient sa place. */
-function Project({ p, openLightbox }) {
+function Project({ p, lang, openLightbox }) {
   const [media, setMedia] = useState(p.mainImageUrl ? 'loading' : 'ko');
+  useEffect(() => { if (p.mainImageUrl) setMedia('loading'); }, [p.mainImageUrl]);
   const gallery = [p.mainImageUrl, ...(p.galleryUrls || [])].filter(Boolean);
   return (
-    <li className="flex flex-col overflow-hidden rounded-[24px] md:rounded-[32px] bg-card shadow-card">
+    <li lang={p.lang === lang ? undefined : p.lang} className="mb-5 md:mb-6 flex flex-col break-inside-avoid overflow-hidden rounded-[24px] md:rounded-[32px] bg-card shadow-card">
       {media !== 'ok' && <Reveal name={objectFor(p)} className="h-60 md:h-72" />}
       {p.mainImageUrl && media !== 'ko' && (
         <button type="button" onClick={() => openLightbox(gallery, 0)} className={`${media === 'ok' ? 'block' : 'hidden'} w-full focus-ring`}>
@@ -207,11 +209,11 @@ function Project({ p, openLightbox }) {
   );
 }
 
-export function Projects({ title, loading, waiting, items, openLightbox }) {
+export function Projects({ title, items, openLightbox, lang }) {
   return (
     <Section id="projects" tinted>
       <Heading>{title}</Heading>
-      {loading ? <p className="text-lg text-muted">{waiting}</p> : <ul className="grid md:grid-cols-2 gap-5 md:gap-6 items-start">{items.map((p) => <Project key={p.id} p={p} openLightbox={openLightbox} />)}</ul>}
+      <ul className="md:columns-2 md:gap-6">{items.map((p) => <Project key={p.id} p={p} lang={lang} openLightbox={openLightbox} />)}</ul>
     </Section>
   );
 }

@@ -99,6 +99,16 @@ export function draw(ctx, w, h, A, B, t, time, { still = false, quiet = false, s
   return pending;
 }
 
+// Tant que l'écran de chargement couvre la page, rien n'est dessiné : tout le processeur va au robot
+let covered = true;
+export const uncover = () => { covered = false; };
+
+/** Appelle `run` une fois, quand l'élément approche de l'écran. Retourne de quoi annuler. */
+export function whenNear(el, run, margin = '900px') {
+  const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); run(); } }, { rootMargin: margin });
+  seen.observe(el); return () => seen.disconnect();
+}
+
 /** Gère la taille, la visibilité et la boucle d'un canvas. `paint` reçoit (ctx, w, h, temps, durée). */
 export function runScene(el, build, paint) {
   const ctx = el.getContext('2d'); let w = 0, h = 0, frame = 0, visible = false, last = 0, ready = false;
@@ -106,7 +116,7 @@ export function runScene(el, build, paint) {
     const ratio = Math.min(2, window.devicePixelRatio || 1); if (!el.clientWidth || !el.clientHeight) return;
     w = el.clientWidth; h = el.clientHeight; el.width = Math.round(w * ratio); el.height = Math.round(h * ratio); ctx.setTransform(ratio, 0, 0, ratio, 0, 0); build(w, h); ready = true;
   };
-  const tick = (time) => { frame = 0; if (!visible) return; if (ready) paint(ctx, w, h, time, Math.min(400, time - last)); last = time; frame = requestAnimationFrame(tick); };
+  const tick = (time) => { frame = 0; if (!visible) return; if (ready && !covered) paint(ctx, w, h, time, Math.min(400, time - last)); last = time; frame = requestAnimationFrame(tick); };
   const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !frame) frame = requestAnimationFrame(tick); }, { rootMargin: '80px' });
   const sized = new ResizeObserver(resize); resize(); seen.observe(el); sized.observe(el);
   return () => { cancelAnimationFrame(frame); visible = false; seen.disconnect(); sized.disconnect(); };

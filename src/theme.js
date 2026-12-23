@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
 
 /* Thème clair ou sombre. Sans choix de la personne, on suit le réglage de son appareil. index.html l'applique avant l'affichage. */
-const KEY = 'tm_theme', system = window.matchMedia('(prefers-color-scheme: dark)');
+const KEY = 'tm_theme', SSR = import.meta.env.SSR;
 const stored = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 
-export const currentTheme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+export const currentTheme = () => (!SSR && document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 
 function apply(theme) {
   document.documentElement.dataset.theme = theme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff');
   window.dispatchEvent(new Event('themechange'));
 }
-system.addEventListener('change', (e) => { if (!stored()) apply(e.matches ? 'dark' : 'light'); });
+if (!SSR) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => { if (!stored()) apply(e.matches ? 'dark' : 'light'); });
 
 /** Change de thème. `from` est le bouton : la nouvelle palette s'ouvre en cercle depuis lui. */
 export function toggleTheme(from) {

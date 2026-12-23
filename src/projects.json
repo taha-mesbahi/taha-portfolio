@@ -1,0 +1,116 @@
+[
+  {
+    "id": "08orocOXVLtI6NgVmbiy",
+    "updatedAt": "2026-01-04T10:02:16.445Z",
+    "name": "ULP | Unified Leak Plateform: Moteur d'Indexation et de Recherche OSINT Haute Performance (10 To)",
+    "description": "Conception et développement d'une architecture de recherche locale \"Low Cost / High Performance\" capable de traiter plus de 10 To de données brutes (bases de données fuitées, logs) stockées sur disques durs standards.\n\nLe système contourne les limitations d'I/O (Input/Output) et de RAM grâce à une approche hybride :\n\nRecherche brute via Ripgrep pour l'exploration immédiate sans indexation (streaming).\n\nRecherche instantanée via Quickwit, un moteur d'indexation écrit en Rust optimisé pour le stockage objet et froid, permettant de réduire le temps de requête de plusieurs heures à moins de 100 millisecondes.\n\nL'outil dispose d'une interface graphique (Web UI) développée en Python/Flask permettant l'ingestion massive des données en temps réel, le monitoring de l'indexation et la recherche instantanée via des pipelines optimisés sous environnement Linux/Kali.",
+    "stack": [
+      "Quickwit",
+      "Ripgrep",
+      "Kali Linux",
+      "Bash",
+      "HTML5/CSS3",
+      "JavaScript (SSE)",
+      "Regex",
+      "JSON",
+      "python",
+      "flask"
+    ],
+    "impact": [
+      "Réduction de la latence de recherche de 99% (passage de plusieurs heures à <100ms)",
+      "traitement local de Big Data (10 To+) sans coûts d'infrastructure cloud",
+      "optimisation critique des ressources système (faible empreinte RAM sur VM)",
+      "accélération opérationnelle des cycles d'investigation OSINT",
+      "autonomie totale et souveraineté des données sensibles",
+      "ingestion résiliente en streaming capable de gérer des millions de lignes par minute"
+    ]
+  },
+  {
+    "id": "y27W9LPAtAS1pJdzG9KW",
+    "updatedAt": "2025-10-15T19:44:38.754Z",
+    "name": "Alertes ESD & cybersécurité industrielle",
+    "description": "Automatisation horaire d’extraction, corrélation et alertes ESD (Python, Selenium) + remédiation de CVEs critiques ; validation audit ESD 2024.",
+    "stack": [
+      "Python",
+      "Selenium",
+      "REST",
+      "SMTP",
+      "Keyence"
+    ],
+    "impact": [
+      "Conformité audit ESD 2024"
+    ]
+  },
+  {
+    "id": "7fqZxsxef2ZwEd5Q0M48",
+    "updatedAt": "2025-10-11T13:54:40.524Z",
+    "name": "Stock Pro — SaaS CRM/WMS/ERP",
+    "description": "Suite de gestion pour entrepôts agroalimentaires (produits, stocks, fournisseurs, clients, livraisons, facturation, taxes, RH) avec automatisations clés.",
+    "stack": [
+      "AppSheet",
+      "GCP",
+      "Apps Script",
+      "SQL"
+    ],
+    "impact": [
+      "+32% d’efficacité opérationnelle"
+    ]
+  },
+  {
+    "id": "nensSnIRZmMaciQS2A6L",
+    "updatedAt": "2025-10-11T13:49:51.559Z",
+    "name": "Foodeo — Suite POS/ERP pour fast-food",
+    "description": "Écosystème POS/ERP (caisse, kiosques, HACCP, intégrations UberEats/Deliveroo), saisie offline, back-office robuste, conformité visée NF525.",
+    "stack": [
+      "Node.js",
+      "PHP",
+      "React",
+      "MySQL",
+      "Vue.js",
+      "Figma",
+      "JavaScript",
+      "Git",
+      "ElevenLabs",
+      "Twilio"
+    ],
+    "impact": [
+      "Continuité d’activité",
+      "back-office fiable"
+    ]
+  },
+  {
+    "id": "OQ1sxfnvrSvIeQAwKj3D",
+    "updatedAt": "2025-10-11T13:28:43.540Z",
+    "name": "Bot de signaux de trading guidé par news",
+    "description": "Scraping news financières, NLP (LLM), indicateurs techniques (RSI, MACD via pandas_ta), scoring et alertes e-mail/Telegram.",
+    "stack": [
+      "Python",
+      "pandas_ta",
+      "SMTP",
+      "Replit"
+    ],
+    "impact": [
+      "Alertes toutes 5 minutes avec taux de confiance"
+    ]
+  },
+  {
+    "id": "dQZNHq3VAvVf6aGyhUHK",
+    "updatedAt": "2025-10-11T14:11:21.310Z",
+    "name": "CLOGIS — Digitalisation des flux inter-ateliers (Renault Ampère)",
+    "description": "Application web full-stack sécurisée centralisant les mouvements de stock inter-ateliers, intégrée ARCA (SSO, rôles, journaux d’accès), KPIs temps réel et alertes SMTP.",
+    "stack": [
+      "Node.js",
+      "PHP",
+      "MySQL",
+      "Bootstrap",
+      "AppSheet",
+      "Looker",
+      "Spotfire"
+    ],
+    "impact": [
+      "+37% rapidité",
+      "-80% erreurs",
+      "130–420 k€ économies/an"
+    ]
+  }
+]

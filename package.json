@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/projects.mjs && vite build && vite build --ssr src/entry-server.jsx && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "predeploy:gh": "vite build",
+    "predeploy:gh": "npm run build",
     "deploy:gh": "gh-pages -d dist"
   },
   "dependencies": {

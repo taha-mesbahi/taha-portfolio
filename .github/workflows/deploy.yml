@@ -30,8 +30,8 @@ jobs:
       - name: Install deps
         run: npm ci
 
-      - name: Build (with dynamic base for repo pages)
-        run: npm run build -- --base="/${{ github.event.repository.name }}/"
+      - name: Build
+        run: npm run build
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
@@ -48,3 +48,11 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      # Prévient Bing, dont se servent aussi d'autres moteurs et assistants, que les pages ont changé
+      - name: IndexNow
+        continue-on-error: true
+        run: |
+          curl -sS -m 20 -o /dev/null -w "HTTP %{http_code}\n" -X POST https://api.indexnow.org/indexnow \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d '{"host":"taha-mesbahi.github.io","key":"3ca5ad31e0f951e6e4e55b1d9d25efde","keyLocation":"https://taha-mesbahi.github.io/taha-portfolio/3ca5ad31e0f951e6e4e55b1d9d25efde.txt","urlList":["https://taha-mesbahi.github.io/taha-portfolio/","https://taha-mesbahi.github.io/taha-portfolio/fr/"]}'

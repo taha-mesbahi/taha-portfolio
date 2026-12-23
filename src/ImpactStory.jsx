@@ -46,7 +46,7 @@ function Dots({ story }) {
     };
     loadObjects(OBJECTS).then((data) => {
       if (!alive) return;
-      stop = runScene(canvas.current, (w, h) => { layouts = layOut(data, OBJECTS, w, h, window.innerWidth >= 1024 ? 0 : 76, window.innerWidth >= 1024 ? 0.86 : 0.94); }, (ctx, w, h, time, dt) => {
+      stop = runScene(canvas.current, (w, h) => { layouts = layOut(data, OBJECTS, w, h, window.innerWidth >= 1024 ? 0 : 76, window.innerWidth >= 1024 ? 0.8 : 0.94); }, (ctx, w, h, time, dt) => {
         const goal = reduced ? Math.round(target()) : target();
         shown = shown < 0 || reduced ? goal : shown + (goal - shown) * (1 - Math.exp(-dt / 90));
         const i = Math.min(OBJECTS.length - 2, Math.floor(shown)), t = Math.max(0, Math.min(1, (shown - i - 0.26) / 0.48));
@@ -70,6 +70,7 @@ function Count({ step, lang, color }) {
     const run = animate(step.from, step.to, { duration: 1.3, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => { if (ref.current) ref.current.textContent = show(v); } });
     return () => run.stop();
   }, [inView, reduced, lang]);
+  if (import.meta.env.SSR) return <span>{show(step.to)} </span>;
   return (
     <>
       <span className="sr-only">{show(step.to)} </span>

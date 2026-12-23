@@ -1,26 +1,31 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Taha Mesbahi — Lead Software Engineer & Technical Product Owner</title>
+    <title>Taha Mesbahi</title>
     <meta name="google-site-verification" content="6yKaRVHW9vLbCKAQ6YgUFKqK6qN4fVXZ5I0lvLwCUHE" />
-    <meta name="description" content="Portfolio de Taha Mesbahi, ingénieur logiciel à Montpellier : logiciels d’encaissement, projets open source, data et cybersécurité.">
+    <!--seo-->
     <meta name="author" content="Taha Mesbahi">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Taha Mesbahi — Portfolio">
-    <meta property="og:description" content="Lead Software Engineer à Montpellier. Logiciels d’encaissement et projets open source.">
-    <meta property="og:url" content="https://taha-mesbahi.github.io/taha-portfolio/">
-    <meta name="twitter:card" content="summary">
     <meta name="theme-color" content="#ffffff">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preconnect" href="https://my.spline.design">
+    <style>
+      /* Fond posé avant l'écran de chargement. Il disparaît seul si le script ne se charge pas. */
+      #boot { display: none; }
+      .js #boot { display: block; position: fixed; inset: 0; z-index: 9999; background: #000; animation: boot 0s 9s forwards; }
+      @keyframes boot { to { visibility: hidden; } }
+    </style>
     <script>
+      document.documentElement.classList.add('js');
       // Thème choisi, sinon celui de l'appareil. Appliqué avant l'affichage pour éviter un flash.
       (function () { var t = null; try { t = localStorage.getItem('tm_theme'); } catch (e) {} t = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = t; document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#000000' : '#ffffff'; })();
     </script>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--page--></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
