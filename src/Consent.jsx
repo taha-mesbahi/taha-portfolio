@@ -12,7 +12,7 @@ const TEXT = {
       `Taha Mesbahi (${MAIL}) reçoit par e-mail : IP, ville approximative, réseau, appareil, langue, provenance, sections lues, liens ouverts, durée et nombre de visites. But : savoir qui consulte ce site.`,
       "Services utilisés, parfois hors de l'UE : ipapi.co ou GeoJS pour la ville, EmailJS pour l'envoi. Conservation : 6 mois.",
       "Vous pouvez changer d'avis ici, demander vos données ou leur suppression par e-mail, ou saisir la CNIL.",
-      'Quel que soit votre choix, Spline, Unsplash et Firebase affichent des éléments de la page et voient votre IP.',
+      'Quel que soit votre choix, Spline et Firebase affichent des éléments de la page et voient votre IP.',
     ],
   },
   en: {
@@ -24,7 +24,7 @@ const TEXT = {
       `Taha Mesbahi (${MAIL}) receives by email: IP, approximate city, network, device, language, referrer, sections read, links opened, duration and number of visits. Purpose: to know who views this site.`,
       'Services used, sometimes outside the EU: ipapi.co or GeoJS for the city, EmailJS for delivery. Kept for 6 months.',
       'You can change your mind here, ask for your data or its deletion by email, or contact the CNIL, the French data protection authority.',
-      'Whatever you choose, Spline, Unsplash and Firebase display parts of the page and see your IP.',
+      'Whatever you choose, Spline and Firebase display parts of the page and see your IP.',
     ],
   },
 };

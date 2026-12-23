@@ -2,7 +2,6 @@ import { MessageCircle, Moon, Sun, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from "framer-motion";
-import MusicPlayer from './MusicPlayer';
 import Consent from './Consent';
 import ImpactStory from './ImpactStory';
 import Sites from './Sites';
@@ -90,7 +89,6 @@ export default function App({ initialLang, initialProjects = SNAPSHOT }) {
     <div className="min-h-screen w-full bg-ink text-text font-sans antialiased overflow-x-clip">
       
       {!SSR && <Consent lang={lang} ready={!loading} />}
-      {!SSR && <MusicPlayer />}
 
       <AnimatePresence>
         {loading && <LoadingScreen />}
