@@ -23,7 +23,7 @@ jobs:
           mkdir -p /tmp/skins && cp app/assets/skins/amex-black.png cards/*.jpg /tmp/skins/
           python3 - <<'P'
           import json, plistlib, os
-          cards = [("DEMO-AMEX-0000000001", "/tmp/skins/amex-black.png"), ("DEMO-BLEU-0000000002", "/tmp/skins/bleu.jpg"), ("DEMO-SOLEIL-0000000003", "/tmp/skins/soleil.jpg"), ("DEMO-VIDE-0000000004", None)]
+          cards = [("DEMO-AMEX-0000000001", "/tmp/skins/amex-black.png"), ("DEMO-AMEX-0000000002", "/tmp/skins/amex-black.png"), ("DEMO-SOLEIL-0000000003", "/tmp/skins/soleil.jpg"), ("DEMO-VIDE-0000000004", None)]
           data = json.dumps([{"id": i, "confirmed": True, "selected": True, **({"imagePath": p} if p else {})} for i, p in cards]).encode()
           plistlib.dump({"mak5er.aircard.wallet.v2.unassigned": data, "aircard.dont_show_support_on_launch": True}, open("/tmp/prefs.plist", "wb"), fmt=plistlib.FMT_BINARY)
           P
