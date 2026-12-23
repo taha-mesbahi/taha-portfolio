@@ -1,0 +1,51 @@
+# Temporaire : compile l'app libre AirCard (Mak5er, MIT) et photographie sa fenêtre, en clair et en sombre.
+name: Captures AirCard
+on:
+  push:
+    branches: [ captures-aircard ]
+permissions:
+  contents: read
+jobs:
+  captures:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Mak5er/AirCard
+          ref: 52ba05dca4bdc590672c19d554701f4438e20338
+          path: app
+      - name: Compiler
+        run: cd app && ./build.sh 2>&1 | tail -n 15 || true; ls app/build; test -d app/build/AirCard.app
+      - name: Cartes fictives
+        run: |
+          mkdir -p /tmp/skins && cp app/assets/skins/amex-black.png cards/*.jpg /tmp/skins/
+          python3 - <<'P'
+          import json, plistlib, os
+          cards = [("DEMO-AMEX-0000000001", "/tmp/skins/amex-black.png"), ("DEMO-BLEU-0000000002", "/tmp/skins/bleu.jpg"), ("DEMO-SOLEIL-0000000003", "/tmp/skins/soleil.jpg"), ("DEMO-VIDE-0000000004", None)]
+          data = json.dumps([{"id": i, "confirmed": True, "selected": True, **({"imagePath": p} if p else {})} for i, p in cards]).encode()
+          plistlib.dump({"mak5er.aircard.wallet.v2.unassigned": data, "aircard.dont_show_support_on_launch": True}, open("/tmp/prefs.plist", "wb"), fmt=plistlib.FMT_BINARY)
+          P
+          defaults import com.mak5er.aircard /tmp/prefs.plist && defaults read com.mak5er.aircard | head -5
+      - name: Photographier
+        run: |
+          swiftc window.swift -o /tmp/window
+          system_profiler SPDisplaysDataType | grep -iE "resolution|retina" || true
+          for mode in light dark; do
+            if [ $mode = dark ]; then defaults write -g AppleInterfaceStyle -string Dark; osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true' || true; else defaults delete -g AppleInterfaceStyle 2>/dev/null || true; osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to false' || true; fi
+            sleep 2; open -n app/build/AirCard.app; sleep 12
+            osascript -e 'tell application "AirCard" to activate' || true; sleep 2
+            id=$(/tmp/window); echo "fenêtre $mode : $id"
+            screencapture -x -o -l"$id" /tmp/$mode.png || true; screencapture -x /tmp/$mode-ecran.png || true
+            ls -la /tmp/$mode*.png; sips -g pixelWidth -g pixelHeight /tmp/$mode.png || true
+            pkill -x AirCard || true; sleep 2
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures
+          path: /tmp/*.png
+      - name: Images dans le journal
+        if: always()
+        run: for f in light dark light-ecran dark-ecran; do [ -f /tmp/$f.png ] || continue; case $f in *ecran) sips -s format jpeg -s formatOptions 60 -Z 1100 /tmp/$f.png --out /tmp/$f.out >/dev/null;; *) cp /tmp/$f.png /tmp/$f.out;; esac; echo "DEBUT $f"; base64 -b 20000 -i /tmp/$f.out; echo "FIN $f"; done
