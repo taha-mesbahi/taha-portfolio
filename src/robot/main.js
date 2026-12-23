@@ -1,0 +1,65 @@
+/*
+  Le robot de l'écran de chargement pendant les fêtes. Il suit le curseur, et son bonnet suit sa tête.
+  La scène vient toujours de sa page publique chez Spline, avec le moteur que cette page indique. On la démarre ici pour connaître, à chaque image, la position exacte de la tête.
+  Cette page est ouverte dans un cadre isolé (sandbox) : le moteur extérieur n'a accès ni au site, ni à ses données.
+  Si quoi que ce soit échoue, le site revient au robot d'origine.
+*/
+import { createPaper, fit } from '../festive';
+import { createHat, times } from './hat';
+import { FIT } from './fit';
+import { SCENE } from './scene';
+
+const $ = (id) => document.getElementById(id), tell = (word) => window.parent !== window && window.parent.postMessage(`robot:${word}`, '*');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches, light = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
+const shift = (x, y, z, sx = 1, sy = sx, sz = sx) => new Float32Array([sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, x, y, z, 1]), roll = (a) => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); };
+
+// Le moteur lit la mémoire du navigateur au démarrage. Le cadre isolé n'y a pas droit : on lui en donne une vide, oubliée à la fermeture
+for (const name of ['localStorage', 'sessionStorage']) {
+  try { void window[name]; } catch { const kept = new Map(); Object.defineProperty(window, name, { configurable: true, value: { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => { kept.set(k, String(v)); }, removeItem: (k) => { kept.delete(k); }, clear: () => kept.clear(), key: (i) => [...kept.keys()][i] ?? null, get length() { return kept.size; } } }); }
+}
+
+async function load() {
+  const page = await fetch(SCENE).then((r) => { if (!r.ok) throw new Error(`scène : ${r.status}`); return r.text(); });
+  const engine = page.match(/https:\/\/unpkg\.com\/@splinetool\/runtime@\d+\.\d+\.\d+\/build\/runtime\.js/)?.[0], from = page.indexOf('app.start([') + 10, to = page.indexOf(']', from) + 1;
+  if (!engine || from < 10 || to < from) throw new Error('scène illisible');
+  const { Application } = await import(/* @vite-ignore */ engine), app = new Application($('scene'));
+  return { app, data: new Uint8Array(JSON.parse(page.slice(from, to))).buffer };
+}
+
+function dress(app) {
+  const head = app._scene.getObjectByName('Head'), skull = app._scene.getObjectByName('Head 2'), shape = skull.geometry, at = shape.attributes.position.array; shape.computeBoundingBox(); const wide = shape.boundingBox.max.x - shape.boundingBox.min.x;
+  const inverse = times(times(roll(-FIT.lean), shift(0, 0, 0, 1 / FIT.size)), shift(...FIT.at.map((v) => -v))), hat = createHat({ head: { position: at, index: Uint32Array.from(shape.index.array) }, fitting: times(inverse, skull.matrix.elements), light });
+  const paper = createPaper({ rate: 46 }), begun = performance.now(), UP = 2.14; // une largeur de tête, en rayons de bourrelet
+  let last = begun, lift = 7.3, speed = 0, lean = 0.5, tilt = 0, hits = 0, landed = still, squash = 0, press = 0; if (still) { lift = 0; lean = FIT.lean; }
+
+  return (now) => {
+    const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now; const { ctx, w, h } = fit($('decor')), scale = $('decor').width / w;
+    const eye = app._camera.matrixWorldInverse.elements, lens = app._camera.projectionMatrix.elements, H = head.matrixWorld.elements, size = Math.hypot(H[0], H[1], H[2]);
+    const seen = (p) => { const m = times(lens, eye), q = [0, 1, 3].map((r) => m[r] * p[0] + m[4 + r] * p[1] + m[8 + r] * p[2] + m[12 + r]); return { x: (q[0] / q[2] * 0.5 + 0.5) * w, y: (0.5 - (q[1] / q[2]) * 0.5) * h, k: (lens[5] * h) / 2 / q[2] }; };
+
+    // Le bonnet tombe dès que le robot est là, rebondit à peine et se tasse
+    if (!landed && now - begun > 380) {
+      speed += 23.5 * dt; lift -= speed * dt;
+      if (lift <= 0) { lift = 0; press += speed * 0.2; if (!hits) { paper.burst(0, -0.9, 0.1, 85, 8.5); tilt -= 2.2; } hits += 1; speed *= -0.16; if (hits > 2) { landed = true; speed = 0; } }
+    }
+    if (hits) { tilt += ((FIT.lean - lean) * 90 - tilt * 9) * dt; lean += tilt * dt; }
+    for (let i = 0; i < 2; i++) { press += (-squash * 420 - press * 17) * (dt / 2); squash += press * (dt / 2); }
+
+    // Le bonnet est attaché à la tête : même rotation, même recul de caméra
+    const fitted = times(times(shift(...FIT.at), roll(lean)), shift(0, 0, 0, FIT.size * (1 + squash * 0.4), FIT.size * (1 - squash), FIT.size * (1 + squash * 0.4))), model = times(shift(0, lift * FIT.size * size, 0), times(H, fitted));
+    const middle = seen([0, 1, 2].map((r) => model[r] * 0.22 + model[4 + r] * 0.6 + model[8 + r] * 0.1 + model[12 + r])), unit = FIT.size * size * middle.k, box = { x: middle.x, y: middle.y, size: unit * 5.4 };
+    // Les confettis, eux, ne tournent pas avec la tête
+    const base = seen([H[12], H[13] + FIT.at[1] * size, H[14]]), view = { x: base.x, y: base.y, unit: unit * UP, far: (1.55 * h) / (unit * UP), last: 0.155 * h };
+    paper.step(dt, view, w, h); paper.draw(ctx, view, w, h, false);
+    if (hat && box.y + box.size / 2 > 0) ctx.drawImage(hat.draw({ dt, model, view: eye, lens, lift, press: Math.max(0, 1 - lift * 1.6), box, w, h, scale }), box.x - box.size / 2, box.y - box.size / 2, box.size, box.size);
+    paper.draw(ctx, view, w, h, true);
+  };
+}
+
+try {
+  const { app, data } = await load(); let after = null, drawn = 0; const paint = app.render;
+  // Le décor est dessiné juste après le robot, dans la même image : le bonnet n'a jamais de retard
+  app.render = (t) => { paint(t); if (after) { drawn = performance.now(); after(drawn); } };
+  await app.start(data); after = dress(app); tell('pret');
+  const guard = () => { const now = performance.now(); if (now - drawn > 60) { drawn = now; after(now); } requestAnimationFrame(guard); }; requestAnimationFrame(guard);
+} catch (error) { console.warn(error); tell('panne'); }

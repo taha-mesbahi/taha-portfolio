@@ -9,8 +9,8 @@ export default defineConfig(({ isSsrBuild }) => ({
     assetsDir: 'assets_debug',
     emptyOutDir: true,
     copyPublicDir: !isSsrBuild,
-    // Deux pages : le portfolio et la 404, que GitHub Pages sert pour toute adresse inconnue
-    ...(isSsrBuild ? {} : { rollupOptions: { input: ['index.html', '404.html'] } }),
+    // Trois pages : le portfolio, la 404 que GitHub Pages sert pour toute adresse inconnue, et le robot des fêtes
+    ...(isSsrBuild ? {} : { rollupOptions: { input: ['index.html', '404.html', 'robot.html'] } }),
 sourcemap: false, // Le code d'origine n'est pas publié avec le site
   },
 }))

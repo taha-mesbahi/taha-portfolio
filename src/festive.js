@@ -7,16 +7,16 @@ export const isChristmas = (now = new Date()) => now.getMonth() === 11 || (now.g
 
 const base = `${import.meta.env?.BASE_URL || '/'}noel/`;
 const load = (name) => { const img = new Image(); img.decoding = 'async'; img.src = base + name; return { img, ready: img.decode().then(() => img) }; };
-let art; const files = () => (art ||= { hat: load('bonnet.webp'), paper: load('confettis.webp') });
+const art = {}, file = (name) => (art[name] ||= load(name));
 /** À appeler tôt : le décor doit être prêt quand le robot apparaît. */
-export const preload = () => { files(); };
+export const preload = () => { file('bonnet.webp'); file('confettis.webp'); };
 
 // ---------- Bonnet ----------
 // Planche de 13 vues, 4 par ligne. Une unité = le rayon du bourrelet. Le centre du bourrelet est en (CX, CY) dans chaque vue.
 const COLS = 4, VIEWS = 13, FW = 704, FH = 544, UNIT = FW / 4.1, CX = FW / 2 - 0.42 * UNIT, CY = FH / 2 + 0.72 * UNIT, MAX = 0.36;
 
 export function createHat() {
-  const { hat } = files(); let img = null, tail = 0, speed = 0, squash = 0, press = 0; hat.ready.then((i) => { img = i; }).catch(() => {});
+  const hat = file('bonnet.webp'); let img = null, tail = 0, speed = 0, squash = 0, press = 0; hat.ready.then((i) => { img = i; }).catch(() => {});
   return {
     ready: () => Boolean(img), whenReady: hat.ready,
     /** Donne un élan à la pointe, et tasse le tissu si le bonnet vient de se poser. */
@@ -44,7 +44,7 @@ const MIX = [0, 0, 1, 1, 2, 3, 4, 4, 4, 5, 6];
  * Ce qui est loin de l'origine devient flou, comme avec un vrai objectif.
  */
 export function createPaper({ rate = 60 } = {}) {
-  const { paper } = files(); let soft = null, bits = [], due = 0; const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const paper = file('confettis.webp'); let soft = null, bits = [], due = 0; const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   paper.ready.then((img) => {
     // Trois niveaux de netteté : une image réduite puis agrandie est naturellement floue
     soft = [1, 0.2, 0.1].map((k) => { if (k === 1) return { img, k }; const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); return { img: c, k }; });

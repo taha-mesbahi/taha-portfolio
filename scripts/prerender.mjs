@@ -26,7 +26,7 @@ put('llms.txt', llms()); put('llms-full.txt', llmsFull(projects));
 const assets = new URL('assets_debug/', dist), notice = '/*! © Taha Mesbahi. Code et design du site : tous droits réservés, all rights reserved. https://taha-mesbahi.github.io/taha-portfolio/ tm-8f41c7d2 */\n';
 for (const name of readdirSync(assets)) {
   if (name.endsWith('.map')) throw new Error(`source publiée par erreur : ${name}`);
-  if (/^(index|404|festive|Admin)-.*\.(js|css)$/.test(name)) { const file = new URL(name, assets); writeFileSync(file, notice + readFileSync(file, 'utf8')); }
+  if (/^(index|404|robot|festive|Admin)-.*\.(js|css)$/.test(name)) { const file = new URL(name, assets); writeFileSync(file, notice + readFileSync(file, 'utf8')); }
 }
 rmSync(new URL('../.ssr/', import.meta.url), { recursive: true, force: true });
 console.log('pages écrites : en, fr, plan du site, llms.txt');
