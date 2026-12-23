@@ -1,20 +1,15 @@
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
 import { auth, googleProvider } from './firebase'
-import { 
-  
-  Shield, LogOut, Mail, Phone, MapPin, Linkedin, Github, Download, 
-  CheckCircle2, GraduationCap, Languages, ArrowUpRight, ArrowRight, 
-  ExternalLink, Terminal, FileText, Cpu, Briefcase, Layers,
-  MessageCircle, Send, Globe, Database, Code, Zap, Award,
-  X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, Image as ImageIcon
-} from "lucide-react"
+import { MessageCircle, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react"
 
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from "framer-motion";
 import { collection, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { db } from './firebase';
 import MusicPlayer from './MusicPlayer';
-import Consent, { PrivacyLink } from './Consent';
+import Consent from './Consent';
+import ImpactStory from './ImpactStory';
+import { OpenSource, Skills, Experience, Projects, Education, Contact } from './Sections';
 
 // ==========================================
 // 1. TRANSLATIONS & DATA
@@ -23,55 +18,47 @@ import Consent, { PrivacyLink } from './Consent';
 const TRANSLATIONS = {
   fr: {
     role: "Lead Software Engineer & Technical Product Owner",
-    subtitle: "Ingénieur INSA Rouen Normandie. Je pars du besoin métier, je conçois le système, j’écris le code et je le suis en production.",
+    subtitle: "Ingénieur INSA Rouen Normandie. Je pars du besoin métier, je conçois le système, j’écris le code et je le suis en production. Je parle français, anglais et arabe.",
     availability: "En poste chez IDEA Informatique",
     viewProjects: "Voir les projets",
-    downloadCV: "Télécharger CV (anglais)",
-    impact: "Impact Métrique",
-    stack: "Stack Technique",
-    experience: "Parcours Pro",
-    selectedWork: "Projets Sélectionnés",
-    liveDeployed: "En production & Déployé",
+    downloadCV: "CV en anglais",
+    stack: "Compétences",
+    experience: "Parcours",
+    selectedWork: "Projets",
     education: "Formation",
-    certifications: "Certifications & Accréditations",
+    certifications: "Certifications",
     openSource: "Open source",
-    openSourceNote: "Code public sur GitHub",
     viewCode: "Voir le code",
-    contactTitle: "Initialiser Connexion",
+    more: (n) => `${n} points de plus`,
+    waiting: "Chargement des projets",
+    all: "Tous les domaines",
+    showAll: (n) => `Afficher les ${n} certifications`,
+    showLess: "Réduire la liste",
+    contactTitle: "Contact",
     contactDesc: "Une question technique, un retour sur un projet open source ou l’envie d’échanger ? Écrivez-moi.",
-    nav: { profile: "Profil", openSource: "Open source", work: "Projets", exp: "Exp", stack: "Stack", contact: "Contact" },
-    stats: [
-        { label: "Optimisation rapidité", value: "+37%" },
-        { label: "Erreurs en moins", value: "-80%" },
-        { label: "Économies annuelles", value: "130–420 k€" },
-        { label: "Langues", value: "FR • EN • AR" }
-    ]
+    nav: { profile: "Profil", openSource: "Open source", work: "Projets", exp: "Parcours", stack: "Compétences", contact: "Contact" }
   },
   en: {
     role: "Lead Software Engineer & Technical Product Owner",
-    subtitle: "INSA Rouen Normandie graduate. I start from the business problem, design the system, write the code and look after it in production.",
+    subtitle: "INSA Rouen Normandie graduate. I start from the business problem, design the system, write the code and look after it in production. I speak French, English and Arabic.",
     availability: "Currently at IDEA Informatique",
     viewProjects: "View Projects",
-    downloadCV: "Download Resume",
-    impact: "Impact Metrics",
-    stack: "Technical Stack",
+    downloadCV: "Resume",
+    stack: "Skills",
     experience: "Experience",
-    selectedWork: "Selected Work",
-    liveDeployed: "Live & Deployed",
+    selectedWork: "Projects",
     education: "Education",
-    certifications: "Certifications & Awards",
+    certifications: "Certifications",
     openSource: "Open source",
-    openSourceNote: "Public code on GitHub",
     viewCode: "View code",
-    contactTitle: "Initialize Connection",
+    more: (n) => `${n} more points`,
+    waiting: "Loading projects",
+    all: "All fields",
+    showAll: (n) => `Show all ${n} certifications`,
+    showLess: "Show fewer",
+    contactTitle: "Contact",
     contactDesc: "A technical question, feedback on an open source project, or just want to talk? Get in touch.",
-    nav: { profile: "Profile", openSource: "Open source", work: "Work", exp: "Exp", stack: "Stack", contact: "Contact" },
-    stats: [
-        { label: "Speed Optimization", value: "+37%" },
-        { label: "Error Reduction", value: "-80%" },
-        { label: "Annual Savings", value: "130–420 k€" },
-        { label: "Languages", value: "FR • EN • AR" }
-    ]
+    nav: { profile: "Profile", openSource: "Open source", work: "Projects", exp: "Experience", stack: "Skills", contact: "Contact" }
   }
 };
 
@@ -92,7 +79,7 @@ const getExperiences = (lang) => {
     const isEn = lang === 'en';
     return [
       {
-        company: "IDEA Informatique",
+        company: "IDEA Informatique", year: 2026,
         logo: null,
         link: null,
         role: "Lead Software Engineer & Technical Product Owner",
@@ -108,7 +95,7 @@ const getExperiences = (lang) => {
         tags: ["Lead", "Product", "POS", isEn ? "Fiscal compliance" : "Conformité fiscale"]
       },
       {
-        company: "MS Food",
+        company: "MS Food", year: 2026,
         logo: null,
         link: null,
         role: isEn
@@ -133,7 +120,7 @@ const getExperiences = (lang) => {
         ],
         tags: ["Digital Transformation", "Full-Stack", "Android", "Firebase", "HACCP", "Product"]
       },{
-  company: "Jdepann&Go",
+  company: "Jdepann&Go", year: 2026,
   logo: "logos/jdepann-go.jpg",
   link: "https://www.jdepannandgo.fr/", // Update if different
   role: isEn ? "Director of IT Operations & Lead Developer" : "Directeur des Opérations IT & Développeur Lead",
@@ -154,7 +141,7 @@ const getExperiences = (lang) => {
   ],
   tags: ["Full-Stack", "GCP", "Security", "Product", "Ops"]
 },{
-        company: "Fnac Darty",
+        company: "Fnac Darty", year: 2025,
         logo: "logos/fnacdarty.jpeg",
         link: "https://www.fnacdarty.com/",
         role: isEn ? "Network Deployment Engineer" : "Ingénieur Déploiement Réseau",
@@ -170,7 +157,7 @@ const getExperiences = (lang) => {
         tags: ["Network", "SysAdmin", "Security"]
       },
       {
-        company: "Ampère (Renault Group)",
+        company: "Ampère (Renault Group)", year: 2025,
         logo: "logos/ampere-renault.png",
         link: "https://www.ampere.cars/",
         role: isEn ? "Apprentice Data Engineer & Full-Stack" : "Apprenti ingénieur Data & Full-Stack",
@@ -190,23 +177,7 @@ const getExperiences = (lang) => {
         tags: ["Data", "Industrie 4.0", "Full-Stack", "Cyber"]
       },
       {
-        company: "IM Discounts",
-        logo: "logos/im-discounts.svg",
-        link: "https://www.im-discounts-normandie.fr/",
-        role: isEn ? "IT Logistics Project Engineer" : "Ingénieur Projet Logistique-IT",
-        period: "Juil. 2023 — Nov. 2023",
-        location: "Canteleu",
-        bullets: isEn ? [
-            "Developed 'Stock Pro' (SaaS CRM/WMS/ERP) for agri-food.",
-            "+32% operational efficiency via automation."
-        ] : [
-            "Développement de ‘Stock Pro’ (SaaS CRM/WMS/ERP).",
-            "+32% d’efficacité opérationnelle."
-        ],
-        tags: ["SaaS", "WMS", "ERP"]
-      },
-      {
-        company: "8th Sense Group",
+        company: "8th Sense Group", year: 2024,
         logo: "logos/8thsensegrp.png",
         link: "https://8thsensegroup.ca/",
         role: isEn ? "Sales Representative (Commodities)" : "Sales Representative — Commerce",
@@ -222,7 +193,23 @@ const getExperiences = (lang) => {
         tags: ["Commerce", "Compliance", "International"]
       },
       {
-        company: "Planet Of Morocco",
+        company: "IM Discounts", year: 2023,
+        logo: "logos/im-discounts.svg",
+        link: "https://www.im-discounts-normandie.fr/",
+        role: isEn ? "IT Logistics Project Engineer" : "Ingénieur Projet Logistique-IT",
+        period: "Juil. 2023 — Nov. 2023",
+        location: "Canteleu",
+        bullets: isEn ? [
+            "Developed 'Stock Pro' (SaaS CRM/WMS/ERP) for agri-food.",
+            "+32% operational efficiency via automation."
+        ] : [
+            "Développement de ‘Stock Pro’ (SaaS CRM/WMS/ERP).",
+            "+32% d’efficacité opérationnelle."
+        ],
+        tags: ["SaaS", "WMS", "ERP"]
+      },
+      {
+        company: "Planet Of Morocco", year: 2022,
         logo: "logos/planetofmorocco.png",
         link: "https://planetofmorocco.com",
         role: isEn ? "Web Marketing Manager / Dev" : "Web Marketing Manager / Dev Web",
@@ -232,7 +219,7 @@ const getExperiences = (lang) => {
         tags: ["Web", "Marketing"]
       },
       {
-        company: "AMA Détergents",
+        company: "AMA Détergents", year: 2021,
         logo: "logos/amadetergent.jpg",
         link: "https://enosis.ma/histoire/",
         role: isEn ? "Junior Quality Engineer" : "Ingénieur Qualité Junior",
@@ -427,153 +414,6 @@ const LoadingScreen = () => {
         </motion.div>
     );
 };
-const DarkGlassCard = ({ className = "", children, hoverEffect = true }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, margin: "-50px" }}
-    whileHover={hoverEffect ? { y: -4 } : {}}
-    transition={{ type: "spring", stiffness: 50, damping: 20 }}
-    className={`relative rounded-[24px] border border-white/5 bg-[#121212]/60 backdrop-blur-xl p-6 shadow-[0_4px_30px_rgba(0,0,0,0.1)] overflow-hidden group ${hoverEffect ? 'hover:bg-white/5 transition-all duration-300' : ''} ${className}`}
-  >
-    {hoverEffect && <div className="absolute -inset-px rounded-[24px] border border-transparent group-hover:border-[#81D8D0]/20 transition-colors pointer-events-none" />}
-    {hoverEffect && <div className="absolute right-[-20px] top-[-20px] w-32 h-32 bg-[#81D8D0] rounded-full opacity-0 blur-[60px] group-hover:opacity-10 transition-opacity duration-500 pointer-events-none" />}
-    <div className="relative z-10">{children}</div>
-  </motion.div>
-);
-
-const Badge = ({ children, variant = "default" }) => {
-    const styles = {
-        default: "bg-white/5 border-white/10 text-zinc-300 hover:border-[#81D8D0]/30 hover:text-[#81D8D0]",
-        cyan: "bg-[#81D8D0]/10 border-[#81D8D0]/20 text-[#81D8D0]",
-        outline: "bg-transparent border-white/20 text-white/60"
-    }
-  return (
-    <span className={`inline-flex items-center rounded-md border px-2.5 py-1 text-[11px] font-medium tracking-wide uppercase transition-colors whitespace-nowrap ${styles[variant]}`}>
-      {children}
-    </span>
-  );
-}
-
-const CyberBackground = () => (
-    <>
-      <div className="fixed inset-0 bg-[#050505] z-[-2]"></div>
-      <div className="fixed inset-0 z-[-1] opacity-20 pointer-events-none bg-grid" />
-      <div className="fixed inset-0 z-0 opacity-[0.03] pointer-events-none bg-noise" />
-      <div className="fixed top-[-10%] left-[-10%] w-[500px] h-[500px] bg-[#81D8D0] rounded-full blur-[150px] opacity-[0.08] z-[-1] pointer-events-none"></div>
-      <div className="fixed bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-blue-900 rounded-full blur-[150px] opacity-[0.1] z-[-1] pointer-events-none"></div>
-    </>
-);
-
-const CompanyAvatar = ({ name, logo, link }) => {
-    const [failed, setFailed] = React.useState(false);
-    const base = (typeof import.meta !== "undefined" && import.meta.env?.BASE_URL) || "/";
-    const resolved = logo?.startsWith("http") ? logo : base + logo?.replace(/^\/+/, "");
-    const Wrapper = link ? "a" : "div";
-    const wrapperProps = link ? { href: link, target: "_blank", rel: "noopener noreferrer", title: name } : { title: name };
-  
-    return (
-      <Wrapper {...wrapperProps} className="shrink-0 group relative z-10">
-        <div className="h-12 w-12 rounded-xl overflow-hidden bg-white p-1 border border-white/10 grid place-items-center group-hover:border-[#81D8D0]/50 transition-colors shadow-sm">
-          {logo && !failed ? (
-            <img src={resolved} alt={name} loading="lazy" className="h-full w-full object-contain" onError={() => setFailed(true)} />
-          ) : (
-            <span className="text-xs font-bold text-black/50">{name.slice(0,2)}</span>
-          )}
-        </div>
-      </Wrapper>
-    );
-};
-// Si le stockage des images ne répond pas, la carte affiche seulement le texte
-const ProjectCard = ({ p, openLightbox }) => {
-    const [media, setMedia] = useState(p.mainImageUrl ? 'loading' : 'ok');
-    return (
-        <DarkGlassCard className="group p-0 overflow-hidden h-full flex flex-col">
-            {p.mainImageUrl && media !== 'ko' && (
-                <div className={`${media === 'ok' ? '' : 'hidden '}relative aspect-video w-full overflow-hidden bg-zinc-900 border-b border-white/5`}>
-                    <img src={p.mainImageUrl} alt={p.name} onLoad={() => setMedia('ok')} onError={() => setMedia('ko')} onClick={() => openLightbox([p.mainImageUrl, ...(p.galleryUrls || [])], 0)}
-                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 cursor-pointer opacity-80 group-hover:opacity-100" />
-                    <div className="absolute top-3 right-3 bg-black/50 backdrop-blur rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <ArrowUpRight size={16} className="text-white"/>
-                    </div>
-                </div>
-            )}
-            <div className="p-6 flex-1 flex flex-col">
-                <h3 className="text-lg font-medium text-white mb-2 group-hover:text-[#81D8D0] transition-colors">{p.name}</h3>
-                <p className="text-sm text-zinc-400 font-light leading-relaxed mb-4 flex-1">{p.description}</p>
-                {p.stack && (
-                    <div className="flex flex-wrap gap-1.5 mb-4">
-                        {p.stack.slice(0,4).map((s,i) => <span key={i} className="text-[10px] px-2 py-1 bg-white/5 rounded text-zinc-500 border border-white/5">{s}</span>)}
-                    </div>
-                )}
-                {/* Impact */}
-                {Array.isArray(p.impact) && p.impact.length > 0 && (
-                    <div className="mb-4 pt-3 border-t border-white/5">
-                        <div className="text-[10px] uppercase tracking-wider text-[#81D8D0] font-medium mb-1">Impact</div>
-                        <div className="text-xs text-zinc-300 font-mono">{p.impact.join(" • ")}</div>
-                    </div>
-                )}
-                {/* PDFs */}
-                {media === 'ok' && Array.isArray(p.pdfs) && p.pdfs.length > 0 && (
-                    <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-white/5">
-                        {p.pdfs.map((pdf, i) => (
-                            <a key={i} href={pdf.url} target="_blank" className="group/pdf flex items-center gap-2 p-2 rounded bg-white/5 hover:bg-white/10 transition-colors border border-white/5">
-                                {pdf.thumbUrl ? (
-                                    <img src={pdf.thumbUrl} className="w-6 h-8 object-cover rounded shadow-sm opacity-80 group-hover/pdf:opacity-100" alt="PDF Thumb"/>
-                                ) : (
-                                    <FileText className="w-6 h-6 text-zinc-500 group-hover/pdf:text-[#81D8D0]"/>
-                                )}
-                                <div className="overflow-hidden">
-                                    <div className="text-[10px] text-zinc-400 truncate group-hover/pdf:text-white transition-colors">{pdf.name}</div>
-                                    <div className="text-[9px] text-[#81D8D0] opacity-0 group-hover/pdf:opacity-100 transition-opacity">Télécharger</div>
-                                </div>
-                            </a>
-                        ))}
-                    </div>
-                )}
-                {media === 'ok' && p.galleryUrls?.length > 0 && (
-                    <div className="mt-4">
-                        <button onClick={() => openLightbox([p.mainImageUrl, ...(p.galleryUrls || [])], 0)} className="text-xs text-zinc-500 hover:text-white flex items-center gap-1 transition-colors">
-                            + {p.galleryUrls.length} images
-                        </button>
-                    </div>
-                )}
-            </div>
-        </DarkGlassCard>
-    );
-};
-
-// --- UNICORN STUDIO BACKGROUND ---
-const UnicornBackground = () => {
-  useEffect(() => {
-    // Check if script is already present to avoid duplicates
-    if (document.getElementById('unicorn-studio-script')) return;
-
-    const script = document.createElement("script");
-    script.id = 'unicorn-studio-script';
-    script.src = "https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v1.4.29/dist/unicornStudio.umd.js";
-    script.async = true;
-    script.onload = () => {
-       if (window.UnicornStudio) {
-          window.UnicornStudio.init();
-       }
-    };
-    document.body.appendChild(script);
-
-    // Cleanup not strictly necessary for global scripts but good practice
-    return () => {
-      // We generally leave global scripts, but if you change pages you might want to cleanup.
-      // For this portfolio, leaving it is fine.
-    };
-  }, []);
-
-  return (
-    <div 
-      data-us-project="X0ErZR3QhPzMHfKgBbJJ" 
-      className="fixed top-0 left-0 -z-10 w-full h-full pointer-events-none" // Changed to 'fixed' and added pointer-events-none
-    ></div>
-  );
-};
 // ==========================================
 // 4. MAIN APP
 // ==========================================
@@ -591,13 +431,11 @@ export default function App() {
   
   const [searchTerm, setSearchTerm] = useState("");
   const [domain, setDomain] = useState("Tous");
-  const cvRef = useRef(null);
 
   const t = TRANSLATIONS[lang];
   const profileData = getProfile(lang);
   const experiencesData = getExperiences(lang);
   const openSourceData = getOpenSource(lang);
-  const displayStats = t.stats;
 
   // Initialization
   useEffect(() => {
@@ -657,7 +495,7 @@ export default function App() {
   const domains = ["Tous", ...Array.from(new Set(certifications.map((c) => c.domain)))];
 
   return (
-    <div className="min-h-screen w-full text-zinc-300 font-sans selection:bg-[#81D8D0] selection:text-black overflow-x-hidden">
+    <div className="min-h-screen w-full bg-ink text-text font-sans antialiased selection:bg-[#81D8D0] selection:text-black overflow-x-clip">
       
       <SEOHead lang={lang} profile={profileData} />
       <Consent lang={lang} ready={!loading} />
@@ -668,292 +506,43 @@ export default function App() {
         {loading && <LoadingScreen />}
       </AnimatePresence>
 
-      <CyberBackground />
-   
-
-      {/* --- NAVBAR --- */}
-      <nav className="fixed top-6 left-0 right-0 z-50 flex justify-center animate-fade-in print:hidden px-4">
-        <div className="bg-[#121212]/85 backdrop-blur-xl border border-white/10 rounded-full px-1.5 py-1.5 flex items-center gap-1 shadow-2xl max-w-full overflow-x-auto no-scrollbar">
-           <a href="#about" onClick={scrollToId('about')} className="px-3 md:px-4 py-2 rounded-full text-[10px] md:text-xs font-medium hover:bg-white/10 hover:text-white transition-all flex items-center gap-1 whitespace-nowrap">
-             <Terminal size={12} className="opacity-50"/> {t.nav.profile}
-           </a>
-           <a href="#open-source" onClick={scrollToId('open-source')} className="px-3 md:px-4 py-2 rounded-full text-[10px] md:text-xs font-medium hover:bg-white/10 hover:text-white transition-all whitespace-nowrap">
-             {t.nav.openSource}
-           </a>
-           <a href="#projects" onClick={scrollToId('projects')} className="px-3 md:px-4 py-2 rounded-full text-[10px] md:text-xs font-medium hover:bg-white/10 hover:text-white transition-all whitespace-nowrap">
-             {t.nav.work}
-           </a>
-           <a href="#experience" onClick={scrollToId('experience')} className="px-3 md:px-4 py-2 rounded-full text-[10px] md:text-xs font-medium hover:bg-white/10 hover:text-white transition-all whitespace-nowrap">
-             {t.nav.exp}
-           </a>
-           <a href="#skills" onClick={scrollToId('skills')} className="px-3 md:px-4 py-2 rounded-full text-[10px] md:text-xs font-medium hover:bg-white/10 hover:text-white transition-all whitespace-nowrap">
-             {t.nav.stack}
-           </a>
-           <div className="h-4 w-px bg-white/10 mx-1 shrink-0"></div>
-           <button onClick={toggleLang} className="p-2 rounded-full hover:bg-white/10 hover:text-[#81D8D0] transition-colors shrink-0" title="Switch Language">
-              <Languages size={14} />
-           </button>
-           <a href={profileData.linkedin} target="_blank" className="p-2 rounded-full hover:bg-white/10 hover:text-[#0077b5] transition-colors shrink-0">
-             <Linkedin size={14} />
-           </a>
-           <a href={profileData.github} target="_blank" rel="noopener noreferrer" title="GitHub" className="p-2 rounded-full hover:bg-white/10 hover:text-white transition-colors shrink-0">
-             <Github size={14} />
-           </a>
-           <button onClick={handleAdminClick} className="p-2 rounded-full hover:bg-white/10 hover:text-red-400 transition-colors shrink-0">
-             <Shield size={14} />
-           </button>
-           <a href="#contact" onClick={scrollToId('contact')} className="ml-1 px-4 md:px-5 py-2 rounded-full bg-[#81D8D0] text-black text-[10px] md:text-xs font-bold hover:brightness-110 shadow-[0_0_15px_-3px_rgba(129,216,208,0.4)] transition-all flex items-center gap-2 whitespace-nowrap shrink-0">
-             <Send size={12} /> {t.nav.contact}
-           </a>
+      {/* --- NAVIGATION --- */}
+      <nav aria-label={lang === 'fr' ? 'Navigation principale' : 'Main navigation'} className="fixed top-4 inset-x-0 z-50 flex justify-center px-3 print:hidden">
+        <div className="flex items-center gap-0.5 max-w-full overflow-x-auto no-scrollbar rounded-full border border-line bg-panel/95 p-1 text-[13px] sm:text-sm">
+          {[['about', t.nav.profile], ['open-source', t.nav.openSource], ['skills', t.nav.stack], ['experience', t.nav.exp], ['projects', t.nav.work]].map(([id, name]) => (
+            <a key={id} href={`#${id}`} onClick={scrollToId(id)} className={`${id === 'about' || id === 'skills' ? 'hidden sm:block ' : ''}px-2 sm:px-3 py-2 rounded-full whitespace-nowrap text-text/80 hover:text-white hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal`}>{name}</a>
+          ))}
+          <button type="button" onClick={toggleLang} aria-label={lang === 'fr' ? 'Switch to English' : 'Passer en français'} className="px-2 sm:px-3 py-2 rounded-full whitespace-nowrap text-text/80 hover:text-white hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal">{lang === 'fr' ? 'EN' : 'FR'}</button>
+          <a href="#contact" onClick={scrollToId('contact')} className="px-3 sm:px-4 py-2 rounded-full whitespace-nowrap bg-signal text-ink font-medium hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">{t.nav.contact}</a>
         </div>
       </nav>
 
       {/* --- FLOATING WHATSAPP --- */}
-      <a href={`https://wa.me/${profileData.whatsapp}`} target="_blank" rel="noopener noreferrer" className="fixed bottom-6 right-6 z-40 bg-[#25D366] text-white p-3 md:p-4 rounded-full shadow-[0_0_20px_rgba(37,211,102,0.4)] hover:scale-110 hover:shadow-[0_0_30px_rgba(37,211,102,0.6)] transition-all duration-300 print:hidden flex items-center justify-center" title="Chat sur WhatsApp">
+      <a href={`https://wa.me/${profileData.whatsapp}`} target="_blank" rel="noopener noreferrer" className="fixed bottom-6 right-6 z-40 bg-[#25D366] text-white p-3 md:p-4 rounded-full hover:brightness-110 print:hidden flex items-center justify-center" aria-label="WhatsApp">
         <MessageCircle className="w-6 h-6 md:w-7 md:h-7" fill="white" />
       </a>
 
       {/* --- CONTENT --- */}
-      <main className="mx-auto max-w-7xl px-4 md:px-6 pt-28 md:pt-32 pb-20 print:bg-white print:text-black print:pt-0">
+      <main className="mx-auto max-w-7xl px-4 md:px-8 print:bg-white print:text-black print:pt-0">
         
         {/* HERO */}
-        <section id="about" className="mb-20 md:mb-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-           <div className="lg:col-span-7 order-2 lg:order-1">
-             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#81D8D0]/20 bg-[#81D8D0]/5 text-[#81D8D0] text-[10px] font-mono mb-6 animate-fade-in">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#81D8D0] opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#81D8D0]"></span>
-                </span>
-                {t.availability}
-             </div>
-             <h1 className="text-4xl md:text-6xl lg:text-7xl font-medium tracking-tight text-white leading-[1.1] mb-6">
-               <span className="block text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-white/50">{profileData.name}</span>
-               <span className="text-xl md:text-2xl lg:text-3xl text-zinc-500 font-light block mt-3">{profileData.title}</span>
-             </h1>
-             <p className="text-base md:text-lg text-zinc-400 font-light max-w-xl leading-relaxed mb-8">{profileData.subtitle}</p>
-             <div className="flex flex-wrap gap-4">
-                <a href="#projects" onClick={scrollToId('projects')} className="group flex items-center gap-2 bg-white text-black px-6 py-3 rounded-full font-medium text-sm hover:scale-105 transition-transform">
-                  <span>{t.viewProjects}</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </a>
-                <a href={profileData.cvUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-6 py-3 rounded-full border border-white/10 hover:bg-white/5 hover:border-white/20 transition-all text-sm">
-                  <Download className="w-4 h-4" />
-                  <span>{t.downloadCV}</span>
-                </a>
-             </div>
-           </div>
-           <div className="lg:col-span-5 order-1 lg:order-2">
-              <DarkGlassCard className="tiffany-glow">
-                 <h3 className="text-white font-medium flex items-center gap-2 mb-4"><Zap size={16} className="text-[#81D8D0]"/> {t.impact}</h3>
-                 <div className="grid grid-cols-2 gap-3 md:gap-4">
-                    {displayStats.map(s => (
-                        <div key={s.label} className="p-3 rounded-xl bg-white/5 border border-white/5">
-                            <div className="text-xl md:text-2xl font-medium text-white tracking-tight">{s.value}</div>
-                            <div className="text-[10px] text-zinc-500 uppercase tracking-wider mt-1">{s.label}</div>
-                        </div>
-                    ))}
-                 </div>
-              </DarkGlassCard>
-           </div>
-        </section>
+        <ImpactStory lang={lang}>
+          <h1 className="text-6xl md:text-7xl xl:text-8xl font-semibold tracking-tight text-text leading-[0.95]">{profileData.name}</h1>
+          <p className="mt-5 text-xl md:text-2xl text-signal">{profileData.title}</p>
+          <p className="text-base md:text-lg text-muted">{t.availability}</p>
+          <p className="mt-6 text-base md:text-lg leading-relaxed text-text/85 max-w-xl">{profileData.subtitle}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href="#open-source" onClick={scrollToId('open-source')} className="inline-flex items-center min-h-[48px] px-6 rounded-full bg-text text-ink font-medium hover:bg-signal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal">{t.viewProjects}</a>
+            <a href={profileData.cvUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-[48px] px-6 rounded-full border border-line text-text hover:border-signal focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal">{t.downloadCV}</a>
+          </div>
+        </ImpactStory>
 
-        {/* OPEN SOURCE */}
-        <section id="open-source" className="mb-24 pt-10 border-t border-white/5">
-            <div className="flex items-end justify-between mb-10">
-                <h2 className="text-2xl md:text-3xl text-white font-medium flex items-center gap-3">
-                    <Github size={24} className="text-[#81D8D0]"/> {t.openSource}
-                </h2>
-                <div className="text-xs md:text-sm text-zinc-500">{t.openSourceNote}</div>
-            </div>
-            <div className="space-y-6">
-                {openSourceData.map((p) => (
-                    <DarkGlassCard key={p.name}>
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
-                            <img src={import.meta.env.BASE_URL + p.image} alt="" loading="lazy" className="w-full h-auto" />
-                            <div>
-                                <h3 className="text-lg font-medium text-white mb-2">{p.name}</h3>
-                                <p className="text-sm text-zinc-400 leading-relaxed mb-4">{p.description}</p>
-                                <div className="flex flex-wrap gap-2 mb-4">
-                                    {p.stack.map(s => <Badge key={s} variant="cyan">{s}</Badge>)}
-                                </div>
-                                <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-[#81D8D0] hover:underline">
-                                    {t.viewCode} <ExternalLink size={12}/>
-                                </a>
-                            </div>
-                        </div>
-                    </DarkGlassCard>
-                ))}
-            </div>
-        </section>
-
-        {/* SKILLS */}
-        <section id="skills" className="mb-24 pt-10 border-t border-white/5">
-            <h2 className="text-2xl md:text-3xl text-white font-medium mb-8 flex items-center gap-3">
-                <Cpu size={24} className="text-[#81D8D0]"/> {t.stack}
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {Object.entries(skills).map(([group, items]) => (
-                    <DarkGlassCard key={group} className="hover:border-[#81D8D0]/30 transition-colors">
-                        <h3 className="text-zinc-100 font-medium mb-4 text-sm uppercase tracking-wider text-[#81D8D0] flex items-center gap-2">
-                            {group.includes('Data') ? <Database size={14}/> : group.includes('Full') ? <Code size={14}/> : <Layers size={14}/>} 
-                            {group}
-                        </h3>
-                        <div className="flex flex-wrap gap-2">
-                            {items.map(it => <Badge key={it} variant="default">{it}</Badge>)}
-                        </div>
-                    </DarkGlassCard>
-                ))}
-            </div>
-        </section>
-
-        {/* EXPERIENCE */}
-        <section id="experience" className="mb-24 pt-10 border-t border-white/5">
-            <h2 className="text-2xl md:text-3xl text-white font-medium mb-12 flex items-center gap-3">
-                <Briefcase size={24} className="text-[#81D8D0]"/> {t.experience}
-            </h2>
-            <div className="relative border-l border-white/10 ml-4 md:ml-6 space-y-12">
-                {experiencesData.map((exp, idx) => (
-                    <div key={idx} className="relative pl-8 md:pl-12">
-                        <span className="absolute -left-[5px] top-4 h-2.5 w-2.5 rounded-full bg-[#81D8D0] shadow-[0_0_10px_#81D8D0]"></span>
-                        <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-2">
-                           <div className="flex items-center gap-3 md:gap-4 mb-2 md:mb-0">
-                               <CompanyAvatar name={exp.company} logo={exp.logo} link={exp.link} />
-                               <div>
-                                   <h3 className="text-lg md:text-xl text-white font-medium">{exp.role}</h3>
-                                   <a href={exp.link} target="_blank" className="text-sm text-[#81D8D0] hover:underline flex items-center gap-1 mt-1">
-                                      {exp.company} <ExternalLink size={12}/>
-                                   </a>
-                               </div>
-                           </div>
-                           <span className="text-xs font-mono text-zinc-500 bg-white/5 px-2 py-1 rounded border border-white/5 w-fit h-fit self-start ml-[3.5rem] md:ml-0">{exp.period}</span>
-                        </div>
-                        <p className="text-sm text-zinc-500 mb-4 pl-[3.5rem] md:pl-0">{exp.location}</p>
-                        <ul className="text-zinc-400 text-sm leading-relaxed space-y-2 list-disc ml-4 md:ml-4 marker:text-zinc-600 pl-[3.5rem] md:pl-0">
-                           {exp.bullets.map((b,i) => <li key={i}>{b}</li>)}
-                        </ul>
-                        <div className="flex gap-2 mt-4 flex-wrap pl-[3.5rem] md:pl-0">
-                            {exp.tags.map(t => <Badge key={t} variant="cyan">{t}</Badge>)}
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </section>
-
-        {/* PROJECTS */}
-        <section id="projects" className="mb-24 pt-10 border-t border-white/5">
-            <div className="flex items-end justify-between mb-10">
-                <h2 className="text-2xl md:text-3xl text-white font-medium flex items-center gap-3">
-                    <Globe size={24} className="text-[#81D8D0]"/> {t.selectedWork}
-                </h2>
-                <div className="text-xs md:text-sm text-zinc-500">{t.liveDeployed}</div>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {loadingProjects ? (
-                    <div className="text-zinc-500">Loading database...</div>
-                ) : projects.map((p) => (
-                    <ProjectCard key={p.id} p={p} openLightbox={openLightbox} />
-                ))}
-            </div>
-        </section>
-
-        {/* EDUCATION & CERTS */}
-        <section id="education" className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-10 border-t border-white/5">
-            <div>
-                 <h2 className="text-2xl text-white font-medium mb-6 flex items-center gap-2"><GraduationCap className="text-[#81D8D0]"/> {t.education}</h2>
-                 <div className="space-y-4">
-                    {education.map((edu, i) => (
-                        <DarkGlassCard key={i} hoverEffect={false}>
-                            <div className="flex items-start gap-4">
-                                {edu.logo && <div className="w-10 h-10 rounded bg-white p-1"><img src={edu.logo} className="w-full h-full object-contain" alt={edu.school}/></div>}
-                                <div>
-                                    <h3 className="text-white font-medium">{edu.school}</h3>
-                                    <div className="text-sm text-zinc-400">{edu.degree}</div>
-                                    <div className="text-xs text-zinc-600 mt-1 font-mono">{edu.period}</div>
-                                </div>
-                            </div>
-                        </DarkGlassCard>
-                    ))}
-                 </div>
-            </div>
-
-            <div>
-                 <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl text-white font-medium flex items-center gap-2"><Award className="text-[#81D8D0]"/> {t.certifications}</h2>
-                    <select value={domain} onChange={(e) => setDomain(e.target.value)} className="bg-black border border-white/10 text-xs rounded-lg px-2 py-1 outline-none focus:border-[#81D8D0]">
-                        {domains.map(d => <option key={d} value={d}>{d}</option>)}
-                    </select>
-                 </div>
-                 <div className="space-y-2 h-[500px] overflow-y-auto pr-2 custom-scrollbar">
-                    {filteredCerts.map((c, i) => (
-                        <div key={i} className="flex justify-between items-center p-3 rounded-lg border border-white/5 bg-white/[0.02] hover:bg-white/5 transition-colors group">
-                            <div>
-                                <div className="text-sm text-zinc-200 font-medium group-hover:text-[#81D8D0] transition-colors">{c.title}</div>
-                                <div className="text-xs text-zinc-500">{c.org} • {c.date}</div>
-                            </div>
-                            <span className="text-[10px] px-2 py-0.5 rounded bg-white/5 text-zinc-400 border border-white/5 whitespace-nowrap ml-2">{c.domain}</span>
-                        </div>
-                    ))}
-                 </div>
-            </div>
-        </section>
-
-        {/* CONTACT */}
-        <section id="contact" className="mt-24 pt-10 border-t border-white/5 pb-24">
-             <div className="grid md:grid-cols-2 gap-12 items-center">
-                <div>
-                    <h2 className="text-3xl text-white font-medium mb-4">{t.contactTitle}</h2>
-                    <p className="text-zinc-400 mb-8 font-light">{t.contactDesc}</p>
-                    
-                    <div className="space-y-4">
-                        <a href={`mailto:${profileData.email}`} className="flex items-center gap-4 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-[#81D8D0]/30 hover:bg-white/10 transition-all group">
-                            <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-zinc-400 group-hover:text-[#81D8D0] group-hover:bg-[#81D8D0]/10 transition-colors">
-                                <Mail size={18}/>
-                            </div>
-                            <div>
-                                <div className="text-xs text-zinc-500 uppercase tracking-wider">Email</div>
-                                <div className="text-zinc-200 font-mono text-sm">{profileData.email}</div>
-                            </div>
-                        </a>
-                        
-                        <a href={`https://wa.me/${profileData.whatsapp}`} target="_blank" className="flex items-center gap-4 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-[#25D366]/30 hover:bg-white/10 transition-all group">
-                            <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-zinc-400 group-hover:text-[#25D366] group-hover:bg-[#25D366]/10 transition-colors">
-                                <MessageCircle size={18}/>
-                            </div>
-                            <div>
-                                <div className="text-xs text-zinc-500 uppercase tracking-wider">WhatsApp</div>
-                                <div className="text-zinc-200 font-mono text-sm">+33 6 99 72 31 51</div>
-                            </div>
-                        </a>
-
-                        <a href={profileData.linkedin} target="_blank" className="flex items-center gap-4 p-4 rounded-xl bg-white/5 border border-white/5 hover:border-[#0077b5]/30 hover:bg-white/10 transition-all group">
-                            <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-zinc-400 group-hover:text-[#0077b5] group-hover:bg-[#0077b5]/10 transition-colors">
-                                <Linkedin size={18}/>
-                            </div>
-                            <div>
-                                <div className="text-xs text-zinc-500 uppercase tracking-wider">LinkedIn</div>
-                                <div className="text-zinc-200 font-mono text-sm">/in/tahamesbahi</div>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-                
-                <div className="relative h-full min-h-[300px] rounded-2xl overflow-hidden bg-white/5 border border-white/5 flex items-center justify-center">
-                    <div className="absolute inset-0 opacity-20 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#81D8D0] via-transparent to-transparent"></div>
-                    <div className="text-center z-10">
-                        <MapPin size={40} className="text-[#81D8D0] mx-auto mb-4 animate-bounce"/>
-                        <h3 className="text-white text-xl font-medium">{profileData.location}</h3>
-                        <p className="text-zinc-500 text-sm">Occitanie</p>
-                    </div>
-                </div>
-             </div>
-        </section>
-
-        {/* FOOTER */}
-        <footer className="border-t border-white/5 text-center py-10">
-             <p className="text-xs text-zinc-700 uppercase tracking-widest">System Online • Designed by T. Mesbahi • {new Date().getFullYear()}</p>
-             <PrivacyLink lang={lang} />
-        </footer>
+        <OpenSource title={t.openSource} cta={t.viewCode} items={openSourceData} />
+        <Skills title={t.stack} groups={skills} />
+        <Experience title={t.experience} more={t.more} items={experiencesData} />
+        <Projects title={t.selectedWork} loading={loadingProjects} waiting={t.waiting} items={projects} openLightbox={openLightbox} />
+        <Education title={t.education} certTitle={t.certifications} all={t.all} showAll={t.showAll} showLess={t.showLess} schools={education} certs={filteredCerts} domains={domains} domain={domain} setDomain={setDomain} />
+        <Contact title={t.contactTitle} text={t.contactDesc} profile={profileData} lang={lang} onAdmin={handleAdminClick} />
       </main>
 
       {/* --- LIGHTBOX --- */}
@@ -1029,14 +618,6 @@ export default function App() {
         }
         .animate-fade-in { animation: fadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         
-        .bg-grid {
-             background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-                               linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-             background-size: 40px 40px;
-        }
-        .bg-noise {
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='1'/%3E%3C/svg%3E");
-        }
         @media print {
             .print\\:hidden { display: none !important; }
             .print\\:bg-white { background-color: white !important; color: black !important; }
