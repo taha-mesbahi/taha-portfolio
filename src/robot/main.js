@@ -11,6 +11,9 @@ import { SCENE } from './scene';
 
 const $ = (id) => document.getElementById(id), tell = (word) => window.parent !== window && window.parent.postMessage(`robot:${word}`, '*');
 tell('la');
+// Avec #journal dans l'adresse, chaque étape est racontée à la page qui contient le cadre
+const note = (text) => { if (location.hash === '#journal') tell(`note ${text}`); };
+if (location.hash === '#journal') { addEventListener('error', (e) => note(`erreur ${e.message} ${e.filename?.slice(-30)}:${e.lineno}`)); addEventListener('unhandledrejection', (e) => note(`rejet ${e.reason?.stack || e.reason}`)); for (const k of ['error', 'warn']) { const own = console[k]; console[k] = (...a) => { note(`${k} ${a.map((x) => x?.stack || x?.message || String(x)).join(' ').slice(0, 400)}`); own(...a); }; } }
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, light = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
 const shift = (x, y, z, sx = 1, sy = sx, sz = sx) => new Float32Array([sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, x, y, z, 1]), roll = (a) => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); };
 
@@ -21,9 +24,9 @@ for (const name of ['localStorage', 'sessionStorage']) {
 
 async function load() {
   const page = await fetch(SCENE).then((r) => { if (!r.ok) throw new Error(`scène : ${r.status}`); return r.text(); });
-  const engine = page.match(/https:\/\/unpkg\.com\/@splinetool\/runtime@\d+\.\d+\.\d+\/build\/runtime\.js/)?.[0], from = page.indexOf('app.start([') + 10, to = page.indexOf(']', from) + 1;
+  note(`scène lue : ${page.length}`); const engine = page.match(/https:\/\/unpkg\.com\/@splinetool\/runtime@\d+\.\d+\.\d+\/build\/runtime\.js/)?.[0], from = page.indexOf('app.start([') + 10, to = page.indexOf(']', from) + 1;
   if (!engine || from < 10 || to < from) throw new Error('scène illisible');
-  const { Application } = await import(/* @vite-ignore */ engine), app = new Application($('scene'));
+  const { Application } = await import(/* @vite-ignore */ engine); note(`moteur lu : ${typeof Application}`); const app = new Application($('scene'));
   return { app, data: new Uint8Array(JSON.parse(page.slice(from, to))).buffer };
 }
 
@@ -31,7 +34,9 @@ function dress(app) {
   const skull = app._scene.getObjectByName('Head 2'), shape = skull.geometry;
   const inverse = times(times(roll(-FIT.lean), shift(0, 0, 0, 1 / FIT.size)), shift(...FIT.at.map((v) => -v))), hat = createHat({ head: { position: shape.attributes.position.array, index: Uint32Array.from(shape.index.array) }, fitting: inverse, light });
   const paper = createPaper({ rate: 46 }), begun = performance.now(), UP = 2.14; // une largeur de tête, en rayons de bourrelet
-  let last = begun, lift = 4.2, speed = 0, lean = 0.5, tilt = 0, hits = 0, landed = still, squash = 0, press = 0, pace = 16, frames = 0, share = 1; if (still) { lift = 0; lean = FIT.lean; }
+  // Le bonnet est-il vraiment dessiné, puis vraiment recopié ?
+  const inspect = (box, w, h) => { try { const gl = hat.canvas.getContext('webgl2'), n = hat.canvas.width, px = new Uint8Array(n * n * 4), full = (d) => { let c = 0; for (let i = 3; i < d.length; i += 4) c += d[i] > 0; return Math.round((c / (d.length / 4)) * 100); }; gl.readPixels(0, 0, n, n, gl.RGBA, gl.UNSIGNED_BYTE, px); const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.drawImage(hat.canvas, 0, 0, 64, 64); note(`bonnet : ${n} px, dessiné ${full(px)} %, recopié ${full(g.getImageData(0, 0, 64, 64).data)} %, erreur ${gl.getError()}, perdu ${gl.isContextLost()}, place ${[box.x, box.y, box.size, w, h, lift, share, pace].map((v) => Math.round(v * 100) / 100).join(' ')}`); } catch (e) { note(`contrôle ${e}`); } };
+  let checks = 0, last = begun, lift = 4.2, speed = 0, lean = 0.5, tilt = 0, hits = 0, landed = still, squash = 0, press = 0, pace = 16, frames = 0, share = 1; if (still) { lift = 0; lean = FIT.lean; }
 
   return (now) => {
     // Sur un appareil lent, moins de poils plutôt que des saccades
@@ -58,6 +63,7 @@ function dress(app) {
     const base = seen([H[12], H[13] + FIT.at[1] * size, H[14]]), view = { x: base.x, y: base.y, unit: unit * UP, far: (1.55 * h) / (unit * UP), last: 0.155 * h };
     paper.step(dt, view, w, h); paper.draw(ctx, view, w, h, false);
     if (hat && box.y + box.size / 2 > 0) ctx.drawImage(hat.draw({ dt, model, view: eye, lens, lift, press: Math.max(0, 1 - lift * 1.6), box, w, h, scale, share }), box.x - box.size / 2, box.y - box.size / 2, box.size, box.size);
+    if (location.hash === '#journal' && now - begun > 1500 * (checks + 1) && checks < 3) { checks++; if (hat) inspect(box, w, h); else note('pas de bonnet : WebGL 2 refusé'); }
     paper.draw(ctx, view, w, h, true);
   };
 }
@@ -68,8 +74,8 @@ async function start() {
     const { app, data } = await load(); let after = null, drawn = 0; const paint = app.render;
     // Le décor est dessiné juste après le robot, dans la même image : le bonnet n'a jamais de retard
     app.render = (t) => { paint(t); if (after) { drawn = performance.now(); after(drawn); } };
-    await app.start(data); after = dress(app); tell('pret');
+    await app.start(data); note('robot démarré'); after = dress(app); note('bonnet préparé'); tell('pret');
     const guard = () => { const now = performance.now(); if (now - drawn > 60) { drawn = now; after(now); } requestAnimationFrame(guard); }; requestAnimationFrame(guard);
-  } catch (error) { console.warn(error); tell('panne'); }
+  } catch (error) { console.warn(error); note(`panne ${error?.stack || error}`); tell('panne'); }
 }
 start();
