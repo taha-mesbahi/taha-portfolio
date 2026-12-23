@@ -14,7 +14,7 @@ const tile = 'grid h-[34px] place-items-center rounded-[10px]';
 export default function Identity({ lang, drop, className }) {
   const [half, setHalf] = useState(0), t = TEXT[lang], turn = () => setHalf((n) => n + 1);
   return (
-    <Badge id="me" half={half} onTurn={turn} drop={drop} className={className}
+    <Badge half={half} onTurn={turn} drop={drop} className={className}
       front={(
         <>
           <div className="relative h-[252px] overflow-hidden bg-[linear-gradient(155deg,#a9cdff,#cfc4ff_58%,#ffcfe0)] dark:bg-[linear-gradient(155deg,#0f3d8c,#43309a_58%,#7a2c63)]">

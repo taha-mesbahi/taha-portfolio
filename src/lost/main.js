@@ -1,7 +1,7 @@
 import '@fontsource-variable/inter';
 import './style.css';
 import { createPlanet } from './planet';
-import { confetti, hatSvg, isChristmas } from '../festive';
+import { createHat, createPaper, fit, isChristmas, preload } from '../festive';
 
 /* Page 404. On cherche la page à travers le temps, la planète change d'époque toute seule. */
 const BASE = import.meta.env.BASE_URL, $ = (id) => document.getElementById(id);
@@ -48,8 +48,27 @@ const theme = () => document.documentElement.dataset.theme === 'dark' ? 'dark' :
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => { let own = null; try { own = localStorage.getItem('tm_theme'); } catch { /* navigation privée */ } if (!own) { document.documentElement.dataset.theme = e.matches ? 'dark' : 'light'; paint(); } });
 
 // ---------- Noël ----------
-let paper = null;
-if (festive) { document.documentElement.classList.add('noel'); $('hat').innerHTML = hatSvg('planet'); paper = confetti($('paper'), { theme: theme(), rate: 15, start: 700 }); setTimeout(() => { const b = $('planet').getBoundingClientRect(); paper.burst(b.left + b.width / 2, b.top + b.height * 0.1, 130); }, 1250); }
+if (festive) { document.documentElement.classList.add('noel'); preload(); }
+let decor = null;
+/** Bonnet sur la planète et confettis. Hors Noël, seulement les confettis lancés en touchant la planète. */
+function startDecor() {
+  if (decor) return decor;
+  const hat = festive ? createHat() : null, paper = createPaper({ rate: festive ? 14 : 0 }), sheet = $('paper'); let frame = 0, last = performance.now(), y = -3.2, v = 0, landed = false, wait = 0.5;
+  const view = () => { const b = $('planet').getBoundingClientRect(), d = b.width / 1.16, x = b.left + b.width / 2, top = b.top + b.height / 2 - d / 2; return { d, x, y: top + d * 0.115, unit: d * 0.5, far: 10, last: d * 0.5 }; };
+  const run = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; const { ctx, w, h } = fit(sheet), c = view(); paper.step(dt, c, w, h); paper.draw(ctx, c, w, h, false);
+    if (hat?.ready()) {
+      wait -= dt; if (still) { y = 0; landed = true; }
+      if (!landed && wait < 0) { v += 10 * dt; y += v * dt; if (y >= 0) { y = 0; landed = true; hat.kick(-3.2, v * 0.4); paper.burst(0, -0.9, 0.1, 65, 8); } }
+      hat.step(dt, landed ? 0.1 * Math.sin(now / 700) + Math.max(-0.3, Math.min(0.3, (speed - 0.22) * -0.05)) : 0.3); hat.draw(ctx, c.x - c.d * 0.035, c.y + y * c.unit, c.d * 0.305, -0.17);
+    }
+    paper.draw(ctx, c, w, h, true); if (!still) frame = requestAnimationFrame(run);
+  };
+  if (still) hat?.whenReady.then(() => { run(performance.now()); addEventListener('resize', () => run(performance.now())); }); else frame = requestAnimationFrame(run);
+  document.addEventListener('visibilitychange', () => { if (still) return; cancelAnimationFrame(frame); if (!document.hidden) { last = performance.now(); frame = requestAnimationFrame(run); } });
+  decor = { burst(px, py, n) { const c = view(); paper.burst((px - c.x) / c.unit, (py - c.y) / c.unit, 1, n, 6); } }; return decor;
+}
+if (festive) startDecor();
 
 // ---------- Planète ----------
 const globe = $('planet'), time = $('time'), ruler = $('ruler'); let planet = null; try { planet = createPlanet(globe, BASE); } catch (e) { console.warn(e); }
@@ -85,7 +104,7 @@ if (planet) {
   const end = (e) => {
     if (!drag) return; const tap = e.type === 'pointerup' && drag.far < 8; drag = null; if (!tap) return;
     speed += 9; say($('joke'), t.pokes[Math.min(pokes, t.pokes.length - 1)]); pokes += 1; hold = Math.min(hold, 0.6);
-    paper = paper || confetti($('paper'), { theme: theme(), rate: 0 }); if (pokes % 3 === 0 || festive) paper.burst(e.clientX, e.clientY, 80);
+    if (pokes % 3 === 0 || festive) startDecor().burst(e.clientX, e.clientY, 90);
   };
   globe.addEventListener('pointerup', end); globe.addEventListener('pointercancel', end);
   planet.ready.then(() => { if (still) { paint(); return; } last = performance.now(); frame = requestAnimationFrame(tick); });

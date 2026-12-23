@@ -95,7 +95,7 @@ export default function ContactBadge({ profile, lang, heading }) {
       <div ref={box} className="relative -mx-5 h-[560px] md:mx-0 lg:-my-40 lg:h-auto lg:min-h-[860px]">
         {/* Une fenêtre qui commence au bord de la section : le cordon descend de là */}
         <div className="absolute inset-0 overflow-hidden md:-inset-x-24">
-          <Badge id="contact-badge" half={card.half} onTurn={next} drop={near} size={0.58} gap={0.17} className="absolute inset-0"
+          <Badge half={card.half} onTurn={next} drop={near} size={0.58} gap={0.17} className="absolute inset-0"
             front={<Face c={list[card.faces[0]]} t={t} make={make} lang={lang} onTurn={next} />} back={<Face c={list[card.faces[1]]} t={t} make={make} lang={lang} onTurn={next} />} />
         </div>
       </div>

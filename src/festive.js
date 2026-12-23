@@ -1,49 +1,84 @@
-/* Décor de Noël : du 1er décembre au 2 janvier inclus, chaque année, à la date de l'appareil du visiteur. */
+/*
+  Décor de Noël : du 1er décembre au 2 janvier inclus, chaque année, à la date de l'appareil du visiteur.
+  Le bonnet et les confettis sont des images de synthèse calculées avec Blender (public/noel) :
+  treize positions de la pointe du bonnet, et sept sortes de confettis sur un tour complet.
+*/
 export const isChristmas = (now = new Date()) => now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 2);
 
-const seeded = (i) => { const v = Math.sin(i * 91.7 + 4.3) * 43758.5453; return v - Math.floor(v); };
+const base = `${import.meta.env?.BASE_URL || '/'}noel/`;
+const load = (name) => { const img = new Image(); img.decoding = 'async'; img.src = base + name; return { img, ready: img.decode().then(() => img) }; };
+let art; const files = () => (art ||= { hat: load('bonnet.webp'), paper: load('confettis.webp') });
+/** À appeler tôt : le décor doit être prêt quand le robot apparaît. */
+export const preload = () => { files(); };
 
-/** Bonnet dessiné en SVG : 400 × 300, la fourrure repose sur la courbe du bas. */
-export function hatSvg(id = 'hat') {
-  // Fourrure : des boules serrées le long d'une courbe, les plus claires devant
-  const fur = (n, at, r, k) => Array.from({ length: n }, (_, i) => { const [x, y] = at(i / (n - 1)), s = r * (0.78 + seeded(i + k) * 0.5); return `<circle cx="${(x + (seeded(i + k + 40) - 0.5) * r * 0.5).toFixed(1)}" cy="${(y + (seeded(i + k + 80) - 0.5) * r * 0.7).toFixed(1)}" r="${s.toFixed(1)}"/>`; }).join('');
-  const band = (dy) => (t) => [34 + 316 * t, 236 + dy + Math.sin(t * Math.PI) * 34], ball = (r) => (t) => [Math.cos(t * 6.283) * r, Math.sin(t * 6.283) * r];
-  return `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;width:100%;overflow:visible">
-<defs><linearGradient id="${id}-r" x1="0" y1="0" x2="1" y2=".55"><stop offset="0" stop-color="#ff5a52"/><stop offset=".45" stop-color="#dc1f2b"/><stop offset="1" stop-color="#96101c"/></linearGradient>
-<linearGradient id="${id}-t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f13a3f"/><stop offset="1" stop-color="#a5131f"/></linearGradient>
-<radialGradient id="${id}-b" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#eef2f8"/><stop offset="1" stop-color="#bcc8da"/></radialGradient></defs>
-<path d="M52 244C58 150 118 38 214 26c44-5 82 18 98 52 22 48 26 108 24 166-70 42-206 42-284 0Z" fill="url(#${id}-r)"/>
-<path d="M120 246c2-70 34-140 92-176M206 262c-4-64 14-120 44-160" fill="none" stroke="#7d0c17" stroke-opacity=".28" stroke-width="7" stroke-linecap="round"/><path d="M84 214c10-66 46-126 96-158" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="9" stroke-linecap="round"/>
-<g class="hat-tail" style="transform-origin:262px 52px"><path d="M186 32c66-30 138-6 170 54 13 24 21 46 25 72l-38 10c-12-34-34-60-80-72Z" fill="url(#${id}-t)"/><path d="M262 56c44 16 74 48 92 96" fill="none" stroke="#7d0c17" stroke-opacity=".3" stroke-width="6" stroke-linecap="round"/>
-<g transform="translate(372 184)"><circle r="28" fill="url(#${id}-b)"/><g fill="#dde4ef">${fur(15, ball(24), 9, 5)}</g><g fill="#fff">${fur(12, ball(14), 11, 25)}<circle cx="-4" cy="-5" r="15"/></g></g></g>
-<g fill="#c9d3e2">${fur(26, band(17), 17, 100)}</g><g fill="#e9eef6">${fur(28, band(6), 19, 200)}</g><g fill="#fff">${fur(26, band(-5), 16, 300)}</g></svg>`;
+// ---------- Bonnet ----------
+// Planche de 13 vues, 4 par ligne. Une unité = le rayon du bourrelet. Le centre du bourrelet est en (CX, CY) dans chaque vue.
+const COLS = 4, VIEWS = 13, FW = 704, FH = 544, UNIT = FW / 4.1, CX = FW / 2 - 0.42 * UNIT, CY = FH / 2 + 0.72 * UNIT, MAX = 0.36;
+
+export function createHat() {
+  const { hat } = files(); let img = null, tail = 0, speed = 0, squash = 0, press = 0; hat.ready.then((i) => { img = i; }).catch(() => {});
+  return {
+    ready: () => Boolean(img), whenReady: hat.ready,
+    /** Donne un élan à la pointe, et tasse le tissu si le bonnet vient de se poser. */
+    kick(v, flat = 0) { speed += v; press += flat; },
+    step(dt, pull = 0) {
+      for (let k = 0; k < 2; k++) { const h = dt / 2; speed += ((pull - tail) * 62 - speed * 3.1) * h; tail += speed * h; press += (-squash * 420 - press * 17) * h; squash += press * h; }
+      if (Math.abs(tail) > MAX) { tail = Math.sign(tail) * MAX; speed *= -0.3; }
+    },
+    /** (x, y) : centre du bourrelet. `unit` : son rayon en pixels. */
+    draw(ctx, x, y, unit, angle = 0) {
+      if (!img) return; const i = Math.max(0, Math.min(VIEWS - 1, Math.round(((tail + MAX) / (2 * MAX)) * (VIEWS - 1)))), s = unit / UNIT;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.scale(s * (1 + squash * 0.45), s * (1 - squash)); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, (i % COLS) * FW, ((i / COLS) | 0) * FH, FW, FH, -CX, -CY, FW, FH); ctx.restore();
+    },
+  };
 }
 
-const PAPER = { light: ['#e5383b', '#1f9d57', '#f0a81c', '#d6e6f7', '#c9184a'], dark: ['#ff5a5f', '#38c172', '#ffc94a', '#ffffff', '#ff7aa2'] };
+// ---------- Confettis ----------
+const KINDS = 7, STEPS = 18, CELL = 104, rnd = (a, b) => a + Math.random() * (b - a);
+// Or, rouge, vert, argent, bleu, ruban rouge, serpentin bleu
+const MIX = [0, 0, 1, 1, 2, 3, 4, 4, 4, 5, 6];
 
-/** Confettis et flocons sur un canvas. Retourne { burst(x, y, nombre), stop() }. */
-export function confetti(canvas, { theme = 'light', rate = 26, start = 0 } = {}) {
-  const ctx = canvas.getContext('2d'), still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; let bits = [], w = 0, h = 0, frame = 0, last = 0, due = 0;
-  if (still) return { burst() {}, stop() {} };
-  const colors = PAPER[theme], rnd = (a, b) => a + Math.random() * (b - a);
-  const bit = (x, y, vx, vy) => ({ x, y, vx, vy, s: rnd(5, 11), c: colors[(Math.random() * colors.length) | 0], a: rnd(0, 6.3), va: rnd(-4, 4), f: rnd(0, 6.3), vf: rnd(4, 11), sway: rnd(0.6, 1.6), kind: Math.random() < 0.22 ? 'snow' : Math.random() < 0.3 ? 'dot' : 'strip' });
-  const size = () => { const k = Math.min(2, window.devicePixelRatio || 1); w = canvas.clientWidth; h = canvas.clientHeight; canvas.width = w * k; canvas.height = h * k; ctx.setTransform(k, 0, 0, k, 0, 0); };
-  const burst = (x, y, n = 90) => { for (let i = 0; i < n; i++) { const a = rnd(0, 6.283), v = rnd(120, 620); bits.push(bit(x, y, Math.cos(a) * v, Math.sin(a) * v - 260)); } };
-  const flake = (r) => { ctx.beginPath(); for (let i = 0; i < 3; i++) { const a = (i * Math.PI) / 3; ctx.moveTo(-Math.cos(a) * r, -Math.sin(a) * r); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.stroke(); };
-  const tick = (now) => {
-    const dt = Math.min(0.04, (now - last) / 1000 || 0.016); last = now; due += rate * (w / 1200 + 0.35) * dt;
-    while (due > 1) { due -= 1; bits.push(bit(rnd(-20, w + 20), -20, rnd(-20, 20), rnd(60, 130))); }
-    ctx.clearRect(0, 0, w, h);
-    for (const b of bits) {
-      b.vy += (150 * (b.kind === 'snow' ? 0.35 : 1) - b.vy * 0.95) * dt; b.vx *= 1 - 0.9 * dt; b.a += b.va * dt; b.f += b.vf * dt; b.x += (b.vx + Math.sin(b.f * 0.35) * 26 * b.sway) * dt; b.y += b.vy * dt;
-      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a); ctx.fillStyle = b.c; ctx.strokeStyle = theme === 'dark' ? '#fff' : '#9cc3ea'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
-      if (b.kind === 'snow') flake(b.s * 0.75); else if (b.kind === 'dot') { ctx.beginPath(); ctx.arc(0, 0, b.s * 0.42, 0, 6.283); ctx.fill(); } else { ctx.scale(1, Math.cos(b.f)); ctx.fillRect(-b.s / 2, -b.s * 0.32, b.s, b.s * 0.64); }
-      ctx.restore();
-    }
-    bits = bits.filter((b) => b.y < h + 30); if (bits.length > 700) bits.splice(0, bits.length - 700);
-    frame = requestAnimationFrame(tick);
+/**
+ * Confettis dans un espace en trois dimensions. Une unité = la largeur de la tête du robot.
+ * `view` décrit la caméra : { x, y } position à l'écran de l'origine, `unit` pixels par unité à cette distance, `far` distance de la caméra.
+ * Ce qui est loin de l'origine devient flou, comme avec un vrai objectif.
+ */
+export function createPaper({ rate = 60 } = {}) {
+  const { paper } = files(); let soft = null, bits = [], due = 0; const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  paper.ready.then((img) => {
+    // Trois niveaux de netteté : une image réduite puis agrandie est naturellement floue
+    soft = [1, 0.2, 0.1].map((k) => { if (k === 1) return { img, k }; const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); return { img: c, k }; });
+  }).catch(() => {});
+  const bit = (x, y, z, vx, vy, vz) => ({ x, y, z, vx, vy, vz, kind: MIX[(Math.random() * MIX.length) | 0], size: rnd(0.15, 0.25), turn: rnd(0, STEPS), spin: rnd(12, 34) * (Math.random() < 0.5 ? -1 : 1), a: rnd(0, 6.3), va: rnd(-2.2, 2.2), sway: rnd(0, 6.3), drag: rnd(1.5, 2.6) });
+  return {
+    burst(x, y, z = 0, n = 90, force = 5.5) { if (still) return; for (let i = 0; i < n; i++) { const a = rnd(0, 6.283), up = rnd(-0.2, 1), r = Math.sqrt(1 - Math.min(1, up * up)), v = rnd(0.35, 1) * force; bits.push(bit(x, y, z, Math.cos(a) * r * v, -up * v * 1.15, Math.sin(a) * r * v)); } },
+    step(dt, view, w, h) {
+      if (still) return; const half = w / 2 / view.last + 1, top = -view.y / view.last - 1.2;
+      due += rate * Math.min(2, half / 5) * dt;
+      while (due > 1) { due -= 1; const z = rnd(-3, 6.5), x = rnd(-half, half); bits.push(bit(z < 0.4 && Math.abs(x) < 1.6 ? x + Math.sign(x || 1) * 1.8 : x, top - rnd(0, 0.8), z, rnd(-0.2, 0.2), rnd(1, 1.6), 0)); }
+      const low = (h - view.y) / view.last + 1.5;
+      for (const b of bits) {
+        // Le papier plane : il freine vite, glisse de côté et accélère quand il est de profil
+        const flat = Math.abs(Math.cos((b.turn / STEPS) * Math.PI * 2)); b.vy += (4.6 - b.vy * b.drag * (1.2 + flat * 1.5)) * dt; b.vx -= b.vx * b.drag * 0.8 * dt; b.vz -= b.vz * b.drag * 0.8 * dt; b.sway += dt * 2.4;
+        b.x += (b.vx + Math.sin(b.sway) * 0.34) * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.turn = (b.turn + b.spin * dt + STEPS * 4) % STEPS; b.a += b.va * dt;
+      }
+      bits = bits.filter((b) => b.y < low); if (bits.length > 620) bits.splice(0, bits.length - 620);
+    },
+    /** `front` : seulement ce qui passe devant le bonnet, ou seulement ce qui est derrière. */
+    draw(ctx, view, w, h, front) {
+      if (!soft) return; const focal = view.unit * view.far, ox = (view.x - w / 2) / view.unit, oy = (view.y - h / 2) / view.unit; ctx.imageSmoothingQuality = 'medium';
+      for (const b of bits) {
+        if ((b.z > 0.45) !== front) continue; const d = view.far - b.z; if (d < 0.7) continue;
+        const s = focal / d, x = w / 2 + (b.x + ox) * s, y = h / 2 + (b.y + oy) * s, px = b.size * s; if (x < -px || x > w + px || y < -px || y > h + px) continue;
+        const blur = Math.abs(1 / d - 1 / view.far) * view.far, sheet = soft[blur < 0.5 ? 0 : blur < 1.6 ? 1 : 2], c = CELL * sheet.k;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(b.a); ctx.globalAlpha = (blur < 1.6 ? 1 : 0.82) * Math.min(1, (d - 0.7) * 2); ctx.drawImage(sheet.img, (b.turn | 0) * c, b.kind * c, c, c, -px, -px, px * 2, px * 2); ctx.restore();
+      }
+    },
   };
-  const sized = new ResizeObserver(size); size(); sized.observe(canvas);
-  const timer = setTimeout(() => { last = performance.now(); frame = requestAnimationFrame(tick); }, start);
-  return { burst, stop() { clearTimeout(timer); cancelAnimationFrame(frame); sized.disconnect(); } };
+}
+
+/** Règle un canvas à la taille de l'écran, sans dépasser deux points par pixel. */
+export function fit(canvas) {
+  const k = Math.min(2, window.devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight; if (canvas.width !== Math.round(w * k) || canvas.height !== Math.round(h * k)) { canvas.width = Math.round(w * k); canvas.height = Math.round(h * k); }
+  const ctx = canvas.getContext('2d'); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, w, h); return { ctx, w, h };
 }
