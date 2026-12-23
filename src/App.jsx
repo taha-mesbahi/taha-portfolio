@@ -14,60 +14,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { collection, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { db } from './firebase';
 import MusicPlayer from './MusicPlayer';
-import emailjs from '@emailjs/browser';
+import Consent, { PrivacyLink } from './Consent';
 
-// --- VISITOR TRACKER COMPONENT ---
-const VisitorTracker = () => {
-  useEffect(() => {
-    const trackVisitor = async () => {
-      if (sessionStorage.getItem('visitor_alert_sent')) return;
-
-      try {
-        const response = await fetch('https://ipapi.co/json/');
-        const data = await response.json();
-
-        const userAgent = navigator.userAgent;
-        const isMobile = /Mobile|Android|iP(hone|od)|IEMobile/.test(userAgent);
-        const deviceType = isMobile ? "📱 Mobile" : "💻 Desktop";
-
-        const templateParams = {
-          // These variable names must match what you put in your EmailJS template like {{ip_address}}
-          to_name: "Taha", 
-          ip_address: data.ip,
-          location: `${data.city}, ${data.region}, ${data.country_name}`,
-          zip_code: data.postal,
-          flag_url: `https://flagcdn.com/w320/${data.country_code.toLowerCase()}.png`,
-          isp: data.org,
-          device_type: deviceType,
-          os: navigator.platform,
-          browser: navigator.userAgent,
-          screen_res: `${window.screen.width}x${window.screen.height}`,
-          language: navigator.language,
-          visit_time: new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris' }),
-          visitor_timezone: data.timezone,
-          referrer: document.referrer || "Direct Access",
-          maps_link: `https://www.google.com/maps/search/?api=1&query=${data.latitude},${data.longitude}`
-        };
-        // 4. Send Email (Replace placeholders!)
-        await emailjs.send(
-          'service_sdo9mx9',      // e.g. service_gmail
-          'template_n9jqfjl',     // e.g. template_visitor_alert
-          templateParams,
-          'SI63r7YmQK6CHMTre'       // e.g. user_123456789
-        );
-sessionStorage.setItem('visitor_alert_sent', 'true');
-        console.log("Visitor tracked 🚀");
-
-      } catch (error) {
-        console.error("Tracking Error:", error);
-      }
-    };
-
-    trackVisitor();
-  }, []);
-
-  return null;
-};
 // ==========================================
 // 1. TRANSLATIONS & DATA
 // ==========================================
@@ -78,7 +26,7 @@ const TRANSLATIONS = {
     subtitle: "Ingénieur INSA Rouen Normandie. Je pars du besoin métier, je conçois le système, j’écris le code et je le suis en production.",
     availability: "En poste chez IDEA Informatique",
     viewProjects: "Voir les projets",
-    downloadCV: "Télécharger CV",
+    downloadCV: "Télécharger CV (anglais)",
     impact: "Impact Métrique",
     stack: "Stack Technique",
     experience: "Parcours Pro",
@@ -137,7 +85,7 @@ const getProfile = (lang) => ({
   whatsapp: "33699723151",
   linkedin: "https://www.linkedin.com/in/tahamesbahi",
   github: "https://github.com/taha-mesbahi",
-  cvUrl: "https://firebasestorage.googleapis.com/v0/b/authentif-portfolio-tm-github.firebasestorage.app/o/cv%2FCV%20Taha%20MESBAHI%20ATS%20Friendly%20FR.pdf?alt=media&token=7e53f8ef-50d0-461b-864a-2be339ec7232"
+  cvUrl: `${import.meta.env.BASE_URL}cv/Taha-Mesbahi-Resume.pdf`
 });
 
 const getExperiences = (lang) => {
@@ -166,8 +114,8 @@ const getExperiences = (lang) => {
         role: isEn
           ? "Digital Transformation Engineer & Full-Stack Developer"
           : "Ingénieur Transformation Numérique & Développeur Full-Stack",
-        period: "Mar. 2026 — Aug. 2026",
-        location: "Multi-site — Normandie / Île-de-France",
+        period: isEn ? "July 2025 — Aug. 2026" : "Juil. 2025 — Août 2026",
+        location: isEn ? "Multi-site — Normandie / Île-de-France (apprenticeship from Apr. to Aug. 2026)" : "Multi-site — Normandie / Île-de-France (en alternance d’avril à août 2026)",
         bullets: isEn ? [
           "Led the end-to-end digital transformation of a multi-brand restaurant ecosystem covering 6 establishments across Normandie and Île-de-France.",
           "Designed and developed the FOODEO ecosystem: Android POS and kiosks, Windows KDS, web ordering, back-office tools, digital menus and operational dashboards.",
@@ -189,7 +137,7 @@ const getExperiences = (lang) => {
   logo: "logos/jdepann-go.jpg",
   link: "https://www.jdepannandgo.fr/", // Update if different
   role: isEn ? "Director of IT Operations & Lead Developer" : "Directeur des Opérations IT & Développeur Lead",
-  period: "Jan. 2024 — Today",
+  period: isEn ? "Jan. 2026 — Apr. 2026" : "Janv. 2026 — Avr. 2026",
   location: "Paris / Remote",
   bullets: isEn ? [
     "Developed 'MyAssist' (Flutter/Node.js): Dispatch platform with real-time SOS alerts and 'first-click-wins' logic.",
@@ -206,6 +154,22 @@ const getExperiences = (lang) => {
   ],
   tags: ["Full-Stack", "GCP", "Security", "Product", "Ops"]
 },{
+        company: "Fnac Darty",
+        logo: "logos/fnacdarty.jpeg",
+        link: "https://www.fnacdarty.com/",
+        role: isEn ? "Network Deployment Engineer" : "Ingénieur Déploiement Réseau",
+        period: isEn ? "Aug. 2025 — Sept. 2025" : "Août 2025 — Sept. 2025",
+        location: "Rouen (On-site)",
+        bullets: isEn ? [
+            "Opening DARTY Rouen Docks 76: Cat6A cabling, Fluke cert.",
+            "Network Security: Minimal ACLs, VLAN segmentation, 802.1X."
+        ] : [
+            "Ouverture DARTY Rouen Docks 76 : câblage Cat6A, certif Fluke.",
+            "Sécurité réseau : ACL minimales, segmentation VLAN, 802.1X."
+        ],
+        tags: ["Network", "SysAdmin", "Security"]
+      },
+      {
         company: "Ampère (Renault Group)",
         logo: "logos/ampere-renault.png",
         link: "https://www.ampere.cars/",
@@ -224,22 +188,6 @@ const getExperiences = (lang) => {
             "Cybersécurité industrielle : remédiation CVEs, alertes ESD."
         ],
         tags: ["Data", "Industrie 4.0", "Full-Stack", "Cyber"]
-      },
-      {
-        company: "Fnac Darty",
-        logo: "logos/fnacdarty.jpeg",
-        link: "https://www.fnacdarty.com/",
-        role: isEn ? "Network Deployment Engineer" : "Ingénieur Déploiement Réseau",
-        period: "Aug. 2025 — Today",
-        location: "Rouen (On-site)",
-        bullets: isEn ? [
-            "Opening DARTY Rouen Docks 76: Cat6A cabling, Fluke cert.",
-            "Network Security: Minimal ACLs, VLAN segmentation, 802.1X."
-        ] : [
-            "Ouverture DARTY Rouen Docks 76 : câblage Cat6A, certif Fluke.",
-            "Sécurité réseau : ACL minimales, segmentation VLAN, 802.1X."
-        ],
-        tags: ["Network", "SysAdmin", "Security"]
       },
       {
         company: "IM Discounts",
@@ -374,7 +322,7 @@ const certifications = [
 ];
 
 const education = [
-  { school: "INSA Rouen Normandie", degree: "Ingénieur — Performance Numérique Industrielle", period: "2022 — 2026", logo: "logos/insarouen.jpg" },
+  { school: "INSA Rouen Normandie", degree: "Ingénieur — Performance Numérique Industrielle", period: "2023 — 2026", logo: "logos/insarouen.jpg" },
   { school: "INSA Euro-Méditerranée", degree: "Diplôme d’Ingénieur — Informatique", period: "2019 — 2022", logo: "logos/INSA_Euro-Mediterranee_Fes.png" },
   { school: "Baccalauréat — Sciences Mathématiques", degree: "Mention Très Bien", period: "2019", logo: null },
 ];
@@ -536,6 +484,65 @@ const CompanyAvatar = ({ name, logo, link }) => {
       </Wrapper>
     );
 };
+// Si le stockage des images ne répond pas, la carte affiche seulement le texte
+const ProjectCard = ({ p, openLightbox }) => {
+    const [media, setMedia] = useState(p.mainImageUrl ? 'loading' : 'ok');
+    return (
+        <DarkGlassCard className="group p-0 overflow-hidden h-full flex flex-col">
+            {p.mainImageUrl && media !== 'ko' && (
+                <div className={`${media === 'ok' ? '' : 'hidden '}relative aspect-video w-full overflow-hidden bg-zinc-900 border-b border-white/5`}>
+                    <img src={p.mainImageUrl} alt={p.name} onLoad={() => setMedia('ok')} onError={() => setMedia('ko')} onClick={() => openLightbox([p.mainImageUrl, ...(p.galleryUrls || [])], 0)}
+                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 cursor-pointer opacity-80 group-hover:opacity-100" />
+                    <div className="absolute top-3 right-3 bg-black/50 backdrop-blur rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <ArrowUpRight size={16} className="text-white"/>
+                    </div>
+                </div>
+            )}
+            <div className="p-6 flex-1 flex flex-col">
+                <h3 className="text-lg font-medium text-white mb-2 group-hover:text-[#81D8D0] transition-colors">{p.name}</h3>
+                <p className="text-sm text-zinc-400 font-light leading-relaxed mb-4 flex-1">{p.description}</p>
+                {p.stack && (
+                    <div className="flex flex-wrap gap-1.5 mb-4">
+                        {p.stack.slice(0,4).map((s,i) => <span key={i} className="text-[10px] px-2 py-1 bg-white/5 rounded text-zinc-500 border border-white/5">{s}</span>)}
+                    </div>
+                )}
+                {/* Impact */}
+                {Array.isArray(p.impact) && p.impact.length > 0 && (
+                    <div className="mb-4 pt-3 border-t border-white/5">
+                        <div className="text-[10px] uppercase tracking-wider text-[#81D8D0] font-medium mb-1">Impact</div>
+                        <div className="text-xs text-zinc-300 font-mono">{p.impact.join(" • ")}</div>
+                    </div>
+                )}
+                {/* PDFs */}
+                {media === 'ok' && Array.isArray(p.pdfs) && p.pdfs.length > 0 && (
+                    <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-white/5">
+                        {p.pdfs.map((pdf, i) => (
+                            <a key={i} href={pdf.url} target="_blank" className="group/pdf flex items-center gap-2 p-2 rounded bg-white/5 hover:bg-white/10 transition-colors border border-white/5">
+                                {pdf.thumbUrl ? (
+                                    <img src={pdf.thumbUrl} className="w-6 h-8 object-cover rounded shadow-sm opacity-80 group-hover/pdf:opacity-100" alt="PDF Thumb"/>
+                                ) : (
+                                    <FileText className="w-6 h-6 text-zinc-500 group-hover/pdf:text-[#81D8D0]"/>
+                                )}
+                                <div className="overflow-hidden">
+                                    <div className="text-[10px] text-zinc-400 truncate group-hover/pdf:text-white transition-colors">{pdf.name}</div>
+                                    <div className="text-[9px] text-[#81D8D0] opacity-0 group-hover/pdf:opacity-100 transition-opacity">Télécharger</div>
+                                </div>
+                            </a>
+                        ))}
+                    </div>
+                )}
+                {media === 'ok' && p.galleryUrls?.length > 0 && (
+                    <div className="mt-4">
+                        <button onClick={() => openLightbox([p.mainImageUrl, ...(p.galleryUrls || [])], 0)} className="text-xs text-zinc-500 hover:text-white flex items-center gap-1 transition-colors">
+                            + {p.galleryUrls.length} images
+                        </button>
+                    </div>
+                )}
+            </div>
+        </DarkGlassCard>
+    );
+};
+
 // --- UNICORN STUDIO BACKGROUND ---
 const UnicornBackground = () => {
   useEffect(() => {
@@ -653,7 +660,7 @@ export default function App() {
     <div className="min-h-screen w-full text-zinc-300 font-sans selection:bg-[#81D8D0] selection:text-black overflow-x-hidden">
       
       <SEOHead lang={lang} profile={profileData} />
-      <VisitorTracker />
+      <Consent lang={lang} ready={!loading} />
       <MusicPlayer />
       <SchemaMarkup profile={profileData} />
 
@@ -845,58 +852,7 @@ export default function App() {
                 {loadingProjects ? (
                     <div className="text-zinc-500">Loading database...</div>
                 ) : projects.map((p) => (
-                    <DarkGlassCard key={p.id} className="group p-0 overflow-hidden h-full flex flex-col">
-                        {p.mainImageUrl && (
-                            <div className="relative aspect-video w-full overflow-hidden bg-zinc-900 border-b border-white/5">
-                                <img src={p.mainImageUrl} alt={p.name} onClick={() => openLightbox([p.mainImageUrl, ...(p.galleryUrls || [])], 0)}
-                                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 cursor-pointer opacity-80 group-hover:opacity-100" />
-                                <div className="absolute top-3 right-3 bg-black/50 backdrop-blur rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <ArrowUpRight size={16} className="text-white"/>
-                                </div>
-                            </div>
-                        )}
-                        <div className="p-6 flex-1 flex flex-col">
-                            <h3 className="text-lg font-medium text-white mb-2 group-hover:text-[#81D8D0] transition-colors">{p.name}</h3>
-                            <p className="text-sm text-zinc-400 font-light leading-relaxed mb-4 flex-1">{p.description}</p>
-                            {p.stack && (
-                                <div className="flex flex-wrap gap-1.5 mb-4">
-                                    {p.stack.slice(0,4).map((s,i) => <span key={i} className="text-[10px] px-2 py-1 bg-white/5 rounded text-zinc-500 border border-white/5">{s}</span>)}
-                                </div>
-                            )}
-                            {/* Impact */}
-                            {Array.isArray(p.impact) && p.impact.length > 0 && (
-                                <div className="mb-4 pt-3 border-t border-white/5">
-                                    <div className="text-[10px] uppercase tracking-wider text-[#81D8D0] font-medium mb-1">Impact</div>
-                                    <div className="text-xs text-zinc-300 font-mono">{p.impact.join(" • ")}</div>
-                                </div>
-                            )}
-                            {/* PDFs */}
-                            {Array.isArray(p.pdfs) && p.pdfs.length > 0 && (
-                                <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-white/5">
-                                    {p.pdfs.map((pdf, i) => (
-                                        <a key={i} href={pdf.url} target="_blank" className="group/pdf flex items-center gap-2 p-2 rounded bg-white/5 hover:bg-white/10 transition-colors border border-white/5">
-                                            {pdf.thumbUrl ? (
-                                                <img src={pdf.thumbUrl} className="w-6 h-8 object-cover rounded shadow-sm opacity-80 group-hover/pdf:opacity-100" alt="PDF Thumb"/>
-                                            ) : (
-                                                <FileText className="w-6 h-6 text-zinc-500 group-hover/pdf:text-[#81D8D0]"/>
-                                            )}
-                                            <div className="overflow-hidden">
-                                                <div className="text-[10px] text-zinc-400 truncate group-hover/pdf:text-white transition-colors">{pdf.name}</div>
-                                                <div className="text-[9px] text-[#81D8D0] opacity-0 group-hover/pdf:opacity-100 transition-opacity">Télécharger</div>
-                                            </div>
-                                        </a>
-                                    ))}
-                                </div>
-                            )}
-                            {p.galleryUrls?.length > 0 && (
-                                <div className="mt-4">
-                                    <button onClick={() => openLightbox([p.mainImageUrl, ...(p.galleryUrls || [])], 0)} className="text-xs text-zinc-500 hover:text-white flex items-center gap-1 transition-colors">
-                                        + {p.galleryUrls.length} images
-                                    </button>
-                                </div>
-                            )}
-                        </div>
-                    </DarkGlassCard>
+                    <ProjectCard key={p.id} p={p} openLightbox={openLightbox} />
                 ))}
             </div>
         </section>
@@ -996,6 +952,7 @@ export default function App() {
         {/* FOOTER */}
         <footer className="border-t border-white/5 text-center py-10">
              <p className="text-xs text-zinc-700 uppercase tracking-widest">System Online • Designed by T. Mesbahi • {new Date().getFullYear()}</p>
+             <PrivacyLink lang={lang} />
         </footer>
       </main>
 
