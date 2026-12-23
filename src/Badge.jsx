@@ -23,7 +23,7 @@ export default function Badge({ front, back, half, onTurn, drop, id, size = 0.62
 
   useEffect(() => {
     const el = box.current, body = card.current, rope = createLanyard();
-    let frame = 0, last = 0, visible = false, scale = 1, w = 0, spin = goal.current * 180, speed = 0, down = null, fallen = false, tx = 0, ty = 0, gx = 0, gy = 0, scroll = window.scrollY;
+    let frame = 0, last = 0, visible = false, scale = 1, w = 0, spin = goal.current * 180, speed = 0, down = null, fallen = false, late = 0, tx = 0, ty = 0, gx = 0, gy = 0, scroll = window.scrollY;
     const paint = () => {
       const s = rope.state(), deg = (s.angle * 180) / Math.PI;
       body.style.transform = `translate3d(${s.x.toFixed(2)}px,${s.y.toFixed(2)}px,0) rotateZ(${deg.toFixed(2)}deg) rotateX(${ty.toFixed(2)}deg) rotateY(${(spin + tx).toFixed(2)}deg) scale(${scale.toFixed(4)})`;
@@ -41,10 +41,12 @@ export default function Badge({ front, back, half, onTurn, drop, id, size = 0.62
       paint(); wake();
     };
     const tick = (time) => {
-      frame = 0; const dt = Math.min(0.05, (time - last) / 1000 || 0.016); last = time;
+      frame = 0; const gap = time - last, dt = Math.min(0.1, gap / 1000 || 0.016); last = time;
       if (!visible || !w) return;
       if (reduced) { spin = goal.current * 180; paint(); return; }
       if (!ready.current && !fallen) return;
+      // Fenêtre en arrière-plan ou appareil à la peine : on pose la carte au lieu de la faire tomber image par image
+      late = gap > 350 ? late + 1 : 0; if (late > 1 && !down) { fallen = true; rope.settle(); spin = goal.current * 180; speed = 0; paint(); frame = requestAnimationFrame(tick); return; }
       fallen = true;
       const alive = rope.advance(dt), to = goal.current * 180;
       speed += ((to - spin) * 120 - speed * 13) * dt; spin += speed * dt;

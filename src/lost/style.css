@@ -5,7 +5,7 @@ html { background: var(--bg); }
 body { min-height: 100svh; overflow-x: hidden; background: var(--bg); color: var(--text); font: 400 1.0625rem/1.5 -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 main { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3.5rem 1.25rem 2rem; text-align: center; --d: min(31vw, 38svh, 25rem); }
 /* À Noël, il faut la place du bonnet */
-.noel main { padding-top: calc(var(--d) * .46 + .5rem); }
+.noel main { --d: min(31vw, 35svh, 25rem); padding-top: calc(var(--d) * .46 + .5rem); }
 #when, #joke, .ruler, nav { position: relative; z-index: 3; }
 h1 { font-size: 1rem; }
 .digits { display: flex; align-items: center; justify-content: center; gap: calc(var(--d) * .075); }

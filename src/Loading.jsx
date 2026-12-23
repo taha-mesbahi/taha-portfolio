@@ -3,18 +3,20 @@ import { motion } from 'framer-motion';
 import { confetti, hatSvg, isChristmas } from './festive';
 
 /*
-  Écran de chargement, 5 secondes : le robot en 3D (Spline). À Noël, il porte un bonnet.
-  La scène vient d'un autre site, on ne peut rien y ajouter : le bonnet est posé par-dessus. La tête occupe toujours la même part de la hauteur,
-  et le robot ne suit pas la souris pendant cette période, sinon il bougerait sans son bonnet.
+  Écran de chargement, 5 secondes : le robot en 3D (Spline). À Noël, il reçoit un bonnet.
+  La scène vient d'un autre site, on ne peut rien y ajouter : le bonnet est posé par-dessus.
+  La caméra part du visage et recule pendant 3 secondes. Le bonnet tombe à la fin du recul, à la taille de cette pose, qui dépend seulement de la hauteur de l'écran.
+  Le robot ne suit pas la souris pendant cette période, sinon il bougerait sans son bonnet.
 */
+const LANDING = 2.35;
 function Festive({ on }) {
   const paper = useRef(null);
-  useEffect(() => { if (!on) return undefined; const c = confetti(paper.current, { theme: 'light', rate: 34 }); const pop = setTimeout(() => c.burst(innerWidth * 0.5 - innerHeight * 0.02, innerHeight * 0.16, 110), 1150); return () => { clearTimeout(pop); c.stop(); }; }, [on]);
+  useEffect(() => { if (!on) return undefined; const c = confetti(paper.current, { theme: 'light', rate: 34 }); const pop = setTimeout(() => c.burst(innerWidth * 0.5 - innerHeight * 0.006, innerHeight * 0.12, 120), (LANDING + 0.42) * 1000); return () => { clearTimeout(pop); c.stop(); }; }, [on]);
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       {on && (
         <div className="absolute inset-y-0 left-1/2 aspect-square h-full -translate-x-1/2">
-          <motion.div initial={{ y: '-150%', rotate: -26 }} animate={{ y: 0, rotate: -7 }} transition={{ type: 'spring', stiffness: 120, damping: 13, delay: 0.55 }} className="hat absolute left-[31.8%] top-[0.8%] w-[33%]" dangerouslySetInnerHTML={{ __html: hatSvg('robot') }} />
+          <motion.div initial={{ y: '-190%', rotate: -30 }} animate={{ y: 0, rotate: -7 }} transition={{ type: 'spring', stiffness: 120, damping: 13, delay: LANDING }} className="hat absolute left-[40.4%] top-[5%] w-[19%]" dangerouslySetInnerHTML={{ __html: hatSvg('robot') }} />
         </div>
       )}
       <canvas ref={paper} className="absolute inset-0 h-full w-full" />

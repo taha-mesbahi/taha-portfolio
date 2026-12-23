@@ -52,7 +52,7 @@ export function createLanyard() {
   let left_over = 0;
   /** Avance du temps écoulé (en secondes). Retourne faux quand tout est immobile. */
   function advance(dt) {
-    left_over = Math.min(left_over + dt, 1 / 15);
+    left_over = Math.min(left_over + dt, 0.1);
     while (left_over >= STEP) {
       left_over -= STEP; let moved = 0;
       for (const n of nodes) { if (!n.inv) continue; const vx = (n.x - n.px) * n.drag, vy = (n.y - n.py) * n.drag; n.px = n.x; n.py = n.y; n.x += vx; n.y += vy + G * STEP * STEP; }
