@@ -17,7 +17,7 @@ jobs:
           ref: 52ba05dca4bdc590672c19d554701f4438e20338
           path: app
       - name: Compiler
-        run: cd app && ./build.sh 2>&1 | tail -n 15 || true; ls app/build; test -d app/build/AirCard.app
+        run: (cd app && ./build.sh 2>&1 | tail -n 6); ls app/build; test -d app/build/AirCard.app
       - name: Cartes fictives
         run: |
           mkdir -p /tmp/skins && cp app/assets/skins/amex-black.png cards/*.jpg /tmp/skins/
