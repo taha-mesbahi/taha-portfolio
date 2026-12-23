@@ -1,10 +1,15 @@
 /** @type {import('tailwindcss').Config} */
+const color = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 module.exports = {
   content: ["./index.html", "./src/**/*.{js,jsx}"],
+  darkMode: ['selector', '[data-theme="dark"]'],
   theme: {
     extend: {
-      fontFamily: { sans: ['"Bricolage Grotesque Variable"', 'system-ui', 'sans-serif'] },
-      colors: { ink: '#050505', panel: '#0d1112', line: '#242b2d', text: '#e9efee', muted: '#9ba7a8', signal: '#81D8D0', alert: '#ff8f5a' },
+      // SF Pro sur les appareils Apple, Inter ailleurs
+      fontFamily: { sans: ['-apple-system', 'BlinkMacSystemFont', '"Inter Variable"', 'system-ui', 'sans-serif'] },
+      colors: Object.fromEntries(['ink', 'panel', 'card', 'line', 'text', 'muted', 'signal'].map((n) => [n, color(n)])),
+      boxShadow: { card: 'var(--shadow-card)', phone: 'var(--shadow-phone)', float: 'var(--shadow-float)' },
+      letterSpacing: { display: '-0.028em' },
     },
   },
   plugins: [],

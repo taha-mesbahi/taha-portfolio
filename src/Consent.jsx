@@ -29,7 +29,7 @@ const TEXT = {
   },
 };
 
-const choiceButton = 'min-h-[36px] min-w-[80px] px-3 rounded-full border border-white/20 bg-white/10 text-white text-xs hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#81D8D0] transition-colors';
+const choiceButton = 'focus-ring min-h-[36px] min-w-[80px] px-3 rounded-full bg-text/[0.08] text-text text-xs font-medium hover:bg-text/[0.14] transition-colors';
 
 /** Bandeau et panneau d'information. `ready` devient vrai après l'écran de chargement. */
 export default function Consent({ lang, ready }) {
@@ -55,17 +55,17 @@ export default function Consent({ lang, ready }) {
   return (
     <>
       {ready && !choice && (
-        <section aria-label={t.title} className="fixed z-[70] bottom-3 md:bottom-6 left-1/2 -translate-x-1/2 w-max max-w-[calc(100vw-2rem)] flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-2xl md:rounded-full border border-white/10 bg-[#121212] pl-4 pr-3 md:pr-1.5 py-2 md:py-1.5 text-xs text-zinc-300 shadow-xl print:hidden">
-          <p>{t.body}{' '}<button type="button" className="underline underline-offset-2 hover:text-white" onClick={() => dialog.current?.showModal()}>{t.more}</button></p>
+        <section aria-label={t.title} className="fixed z-[70] bottom-3 md:bottom-6 left-1/2 -translate-x-1/2 w-max max-w-[calc(100vw-2rem)] flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-3xl md:rounded-full bg-card/85 backdrop-blur-xl backdrop-saturate-150 pl-4 pr-3 md:pr-1.5 py-2 md:py-1.5 text-xs text-text shadow-float print:hidden">
+          <p>{t.body}{' '}<button type="button" className="underline underline-offset-2 hover:text-signal" onClick={() => dialog.current?.showModal()}>{t.more}</button></p>
           {buttons}
         </section>
       )}
-      <dialog ref={dialog} aria-label={t.title} className="m-auto w-[min(92vw,440px)] rounded-2xl border border-white/10 bg-[#121212] text-zinc-300 p-5 text-xs leading-relaxed backdrop:bg-black/60">
-        <h2 className="text-white text-sm font-medium">{t.title}</h2>
+      <dialog ref={dialog} aria-label={t.title} className="m-auto w-[min(92vw,440px)] rounded-3xl bg-card text-text/80 p-6 text-xs leading-relaxed shadow-phone backdrop:bg-black/40 backdrop:backdrop-blur-sm">
+        <h2 className="text-text text-sm font-semibold">{t.title}</h2>
         <p className="mb-3">{t.state[choice || 'none']}</p>
         {t.details.map((line) => <p key={line} className="mb-2">{line}</p>)}
         <div className="mt-4 flex items-center justify-between gap-3">
-          <button type="button" className="underline underline-offset-2 hover:text-white" onClick={() => dialog.current?.close()}>{t.close}</button>
+          <button type="button" className="underline underline-offset-2 hover:text-signal" onClick={() => dialog.current?.close()}>{t.close}</button>
           {buttons}
         </div>
       </dialog>
@@ -74,7 +74,7 @@ export default function Consent({ lang, ready }) {
 }
 
 export const PrivacyLink = ({ lang }) => (
-  <button type="button" className="text-sm text-muted underline underline-offset-2 hover:text-white print:hidden" onClick={() => window.dispatchEvent(new Event('open-privacy'))}>
+  <button type="button" className="link focus-ring print:hidden" onClick={() => window.dispatchEvent(new Event('open-privacy'))}>
     {TEXT[lang].link}
   </button>
 );

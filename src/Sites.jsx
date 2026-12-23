@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
-import { useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { Heading, Section, Words } from './ui';
 
 const SITES = [
   { id: 'planet', name: 'Planet Food', city: 'Elbeuf', url: 'https://planetfood-elbeuf.fr/', heights: [5908, 3132, 1560],
@@ -40,11 +41,28 @@ function Phone({ site, i, label, lang, onOpen }) {
   const release = () => { view.current.style.overflowY = reduced ? 'auto' : 'hidden'; };
   return (
     <button type="button" onClick={onOpen} onPointerMove={take} onPointerLeave={release} aria-label={`${TEXT[lang].open}, ${site.name} : ${label}`}
-      className="group shrink-0 snap-center w-[212px] sm:w-[236px] rounded-[30px] border border-line bg-panel p-2 hover:border-signal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal">
-      <span ref={view} className="no-scrollbar block h-[430px] sm:h-[478px] overflow-hidden rounded-[22px]" style={reduced ? { overflowY: 'auto' } : undefined}>
+      className="focus-ring shrink-0 w-[212px] sm:w-[236px] rounded-[38px] bg-[#1d1d1f] p-[7px] shadow-phone transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-2 motion-reduce:transition-none">
+      <span ref={view} className="no-scrollbar block h-[430px] sm:h-[478px] overflow-hidden rounded-[31px]" style={reduced ? { overflowY: 'auto' } : undefined}>
         <img src={file(site.id, i)} alt="" width="390" height={site.heights[i]} loading="lazy" decoding="async" className="block w-full h-auto" />
       </span>
     </button>
+  );
+}
+
+/** Les trois téléphones partent empilés et s'écartent au défilement. */
+function Fan({ children }) {
+  const ref = useRef(null);
+  const reduced = useReducedMotion();
+  const [wide, setWide] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
+  useEffect(() => { const m = window.matchMedia('(min-width: 1024px)'), on = () => setWide(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start 1', 'start 0.32'] });
+  const left = { x: useTransform(p, [0, 1], [190, 0]), rotate: useTransform(p, [0, 1], [-11, 0]), scale: useTransform(p, [0, 1], [0.86, 1]) };
+  const right = { x: useTransform(p, [0, 1], [-190, 0]), rotate: useTransform(p, [0, 1], [11, 0]), scale: useTransform(p, [0, 1], [0.86, 1]) };
+  const styles = wide && !reduced ? [left, { zIndex: 1 }, right] : [];
+  return (
+    <div ref={ref} className="no-scrollbar -mx-5 px-5 py-6 md:-mx-10 md:px-10 lg:m-0 lg:p-0 flex gap-5 lg:gap-6 overflow-x-auto snap-x snap-mandatory lg:overflow-visible">
+      {React.Children.map(children, (child, i) => <motion.div style={styles[i]} className="relative shrink-0 snap-center">{child}</motion.div>)}
+    </div>
   );
 }
 
@@ -54,34 +72,32 @@ export default function Sites({ lang }) {
   const dialog = useRef(null);
   useEffect(() => { if (big) dialog.current?.showModal(); }, [big]);
   return (
-    <section id="sites" className="py-20 md:py-28 scroll-mt-4">
-      <h2 className="text-4xl md:text-6xl font-semibold tracking-tight text-text">{t.title}</h2>
-      <p className="mt-6 mb-12 md:mb-20 text-lg md:text-xl leading-relaxed text-text/85 max-w-prose">{t.intro}</p>
+    <Section id="sites">
+      <Heading>{t.title}</Heading>
+      <Words className="max-w-4xl text-[1.75rem] md:text-5xl font-semibold leading-[1.2] md:leading-[1.15] tracking-[-0.022em]">{t.intro}</Words>
       {SITES.map((site) => {
         const [text, ...labels] = site[lang];
         return (
-          <article key={site.id} className="border-t border-line py-10 md:py-14 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-14 items-center">
-            <div className="mb-8 lg:mb-0">
-              <h3 className="text-3xl md:text-4xl font-semibold tracking-tight text-text">{site.name}</h3>
-              <p className="mt-1 text-base text-signal">{site.city}</p>
-              <p className="mt-4 text-base md:text-lg leading-relaxed text-text/85 max-w-sm">{text}</p>
-              <a href={site.url} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-1.5 text-base text-text underline decoration-1 underline-offset-4 decoration-signal/50 hover:decoration-signal focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal">{t.visit}<span className="sr-only"> {site.name}</span><ArrowUpRight size={16} aria-hidden="true" /></a>
+          <article key={site.id} className="pt-24 md:pt-40 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16 items-center">
+            <div className="mb-6 lg:mb-0">
+              <h3 className="text-4xl md:text-5xl font-semibold tracking-display text-text">{site.name}</h3>
+              <p className="mt-1 text-lg font-medium text-text">{site.city}</p>
+              <p className="mt-4 text-[1.0625rem] md:text-xl leading-relaxed text-muted max-w-sm">{text}</p>
+              <a href={site.url} target="_blank" rel="noopener noreferrer" className="link focus-ring mt-5 inline-flex items-center gap-1 text-lg">{t.visit}<span className="sr-only"> {site.name}</span><ArrowUpRight size={18} aria-hidden="true" /></a>
             </div>
-            <div className="no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 flex gap-4 lg:gap-5 overflow-x-auto snap-x snap-mandatory lg:overflow-visible">
-              {labels.map((label, i) => <Phone key={i} site={site} i={i} label={label} lang={lang} onOpen={() => setBig({ site, i, label })} />)}
-            </div>
+            <Fan>{labels.map((label, i) => <Phone key={i} site={site} i={i} label={label} lang={lang} onOpen={() => setBig({ site, i, label })} />)}</Fan>
           </article>
         );
       })}
-      <dialog ref={dialog} onClose={() => setBig(null)} onClick={(e) => { if (e.target === dialog.current) dialog.current.close(); }} aria-label={big ? `${big.site.name} : ${big.label}` : t.open} className="m-auto w-[min(94vw,430px)] h-[min(92dvh,900px)] overflow-hidden rounded-3xl border border-line bg-panel p-0 text-text backdrop:bg-black/80">
+      <dialog ref={dialog} onClose={() => setBig(null)} onClick={(e) => { if (e.target === dialog.current) dialog.current.close(); }} aria-label={big ? `${big.site.name} : ${big.label}` : t.open} className="m-auto w-[min(94vw,430px)] h-[min(92dvh,900px)] overflow-hidden rounded-[32px] bg-card p-0 text-text shadow-phone backdrop:bg-black/50 backdrop:backdrop-blur-md">
         {big && (
           <div className="flex h-full flex-col">
-            <div className="flex items-center justify-between gap-4 px-4 py-2"><p className="text-base">{big.site.name}, {big.label}</p>
-              <button type="button" onClick={() => dialog.current.close()} aria-label={t.close} className="grid h-11 w-11 place-items-center rounded-full hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal"><X size={20} /></button></div>
+            <div className="flex items-center justify-between gap-4 pl-5 pr-3 py-2"><p className="text-base font-medium">{big.site.name}, {big.label}</p>
+              <button type="button" onClick={() => dialog.current.close()} aria-label={t.close} className="focus-ring grid h-11 w-11 place-items-center rounded-full hover:bg-text/10"><X size={20} /></button></div>
             <div tabIndex={0} className="flex-1 overflow-y-auto overscroll-contain focus:outline-none"><img src={file(big.site.id, big.i)} alt={`${big.site.name}, ${big.label}`} width="390" height={big.site.heights[big.i]} className="block w-full h-auto" /></div>
           </div>
         )}
       </dialog>
-    </section>
+    </Section>
   );
 }

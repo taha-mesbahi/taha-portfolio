@@ -12,6 +12,11 @@
     <meta property="og:description" content="Lead Software Engineer à Montpellier. Logiciels d’encaissement et projets open source.">
     <meta property="og:url" content="https://taha-mesbahi.github.io/taha-portfolio/">
     <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#ffffff">
+    <script>
+      // Thème choisi, sinon celui de l'appareil. Appliqué avant l'affichage pour éviter un flash.
+      (function () { var t = null; try { t = localStorage.getItem('tm_theme'); } catch (e) {} t = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = t; document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#000000' : '#ffffff'; })();
+    </script>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
   </head>
   <body>

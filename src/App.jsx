@@ -1,6 +1,6 @@
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
 import { auth, googleProvider } from './firebase'
-import { MessageCircle, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react"
+import { MessageCircle, Moon, Sun, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react"
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from "framer-motion";
@@ -12,6 +12,7 @@ import ImpactStory from './ImpactStory';
 import Sites from './Sites';
 import { OpenSource, Skills, Experience, Projects, Education, Certifications, Contact } from './Sections';
 import { CERTIFICATIONS } from './certifications';
+import { toggleTheme, useTheme } from './theme';
 
 // ==========================================
 // 1. TRANSLATIONS & DATA
@@ -261,7 +262,7 @@ const getOpenSource = (lang) => {
     {
       name: "Silex",
       url: "https://github.com/taha-mesbahi/silex",
-      image: "open-source/silex-dark.svg",
+      object: "flint",
       description: isEn
         ? "A local AI engine for Apple Silicon Macs, written from scratch in Rust and Metal. It can run a 30B model in 6.2 GiB of memory instead of 16.3, at the cost of speed. The measurements are public."
         : "Un moteur d’IA locale pour Mac Apple Silicon, écrit de zéro en Rust et Metal. Il peut faire tourner un modèle 30B dans 6,2 Gio de mémoire au lieu de 16,3, au prix de la vitesse. Les mesures sont publiques.",
@@ -270,7 +271,7 @@ const getOpenSource = (lang) => {
     {
       name: "Before You Ship",
       url: "https://github.com/taha-mesbahi/before-you-ship",
-      image: "open-source/before-you-ship-dark.svg",
+      object: "gate",
       description: isEn
         ? "A strict release gate for developers and their coding agents. It turns 20 public failures into checks. What could not be checked is not a pass."
         : "Un contrôle strict avant mise en production, pour les développeurs et leurs agents IA. Il transforme 20 pannes publiques en vérifications. Ce qui n’a pas pu être vérifié n’est pas validé.",
@@ -279,7 +280,7 @@ const getOpenSource = (lang) => {
     {
       name: "BitBridge",
       url: "https://github.com/taha-mesbahi/bitbridge",
-      image: "open-source/bitbridge-dark.svg",
+      object: "bridge",
       description: isEn
         ? "A Mac installer that opens BitLocker drives in Finder, read-only. Built on anylinuxfs. The recovery key stays in the macOS Keychain."
         : "Un installeur Mac qui ouvre les disques BitLocker dans le Finder, en lecture seule. Il s’appuie sur anylinuxfs. La clé de récupération reste dans le trousseau macOS.",
@@ -311,6 +312,9 @@ const skills = {
   "Gestion de projet": [ "Agile/Scrum", "Six Sigma", "Lean", "PMP", "DMAIC", "AMDEC", "5S", "Kaizen", "ISO 9001" ],
   "Soft skills": [ "Leadership", "Communication", "Médiation", "Gestion du temps", "Adaptabilité", "Pédagogie" ]
 };
+
+// Un objet par domaine, dans le même ordre que ci-dessus
+const SKILL_OBJECTS = ['code', 'register', 'database', 'cloud', 'monitor', 'search', 'lock', 'router', 'chip', 'chart', 'robot', 'gears', 'tablet', 'board', 'bubbles'];
 
 const SKILLS_EN = {
   "Encaissement & conformité fiscale": "Point of sale & fiscal compliance", "Bases de données": "Databases", "Observabilité": "Observability", "Réseaux": "Networks", "Wi-Fi entreprise": "Enterprise Wi-Fi", "Câblage Cat6A": "Cat6A cabling", "LLM locaux": "Local LLMs", "PCA/PRA": "Disaster recovery",
@@ -414,6 +418,7 @@ export default function App() {
   
   const [loading, setLoading] = useState(true);
   const [lang, setLang] = useState('en');
+  const theme = useTheme();
   const [projects, setProjects] = useState([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
   const [user, setUser] = useState(null);
@@ -482,7 +487,7 @@ export default function App() {
 
 
   return (
-    <div className="min-h-screen w-full bg-ink text-text font-sans antialiased selection:bg-[#81D8D0] selection:text-black overflow-x-clip">
+    <div className="min-h-screen w-full bg-ink text-text font-sans antialiased overflow-x-clip">
       
       <SEOHead lang={lang} profile={profileData} />
       <Consent lang={lang} ready={!loading} />
@@ -495,39 +500,40 @@ export default function App() {
 
       {/* --- NAVIGATION --- */}
       <nav aria-label={lang === 'fr' ? 'Navigation principale' : 'Main navigation'} className="fixed top-4 inset-x-0 z-50 flex justify-center px-3 print:hidden">
-        <div className="flex items-center gap-0.5 max-w-full overflow-x-auto no-scrollbar rounded-full border border-line bg-panel/95 p-1 text-[13px] sm:text-sm">
+        <div className="flex items-center max-w-full overflow-x-auto no-scrollbar rounded-full bg-card/75 shadow-float backdrop-blur-xl backdrop-saturate-150 p-1 text-sm">
           {[['about', t.nav.profile], ['open-source', t.nav.openSource], ['sites', t.nav.sites], ['skills', t.nav.stack], ['experience', t.nav.exp], ['projects', t.nav.work]].map(([id, name]) => (
-            <a key={id} href={`#${id}`} onClick={scrollToId(id)} className={`${['about', 'skills', 'sites'].includes(id) ? 'hidden sm:block ' : ''}px-2 sm:px-3 py-2 rounded-full whitespace-nowrap text-text/80 hover:text-white hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal`}>{name}</a>
+            <a key={id} href={`#${id}`} onClick={scrollToId(id)} className={`${['about', 'open-source', 'skills', 'sites'].includes(id) ? 'hidden md:block ' : ''}focus-ring px-3 py-2.5 rounded-full whitespace-nowrap text-text/80 hover:text-text hover:bg-text/[0.06]`}>{name}</a>
           ))}
-          <button type="button" onClick={toggleLang} aria-label={lang === 'fr' ? 'Switch to English' : 'Passer en français'} className="px-2 sm:px-3 py-2 rounded-full whitespace-nowrap text-text/80 hover:text-white hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal">{lang === 'fr' ? 'EN' : 'FR'}</button>
-          <a href="#contact" onClick={scrollToId('contact')} className="px-3 sm:px-4 py-2 rounded-full whitespace-nowrap bg-signal text-ink font-medium hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">{t.nav.contact}</a>
+          <button type="button" onClick={toggleLang} aria-label={lang === 'fr' ? 'Switch to English' : 'Passer en français'} className="focus-ring px-3 py-2.5 rounded-full whitespace-nowrap text-text/80 hover:text-text hover:bg-text/[0.06]">{lang === 'fr' ? 'EN' : 'FR'}</button>
+          <button type="button" onClick={(e) => toggleTheme(e.currentTarget)} aria-label={{ fr: { dark: 'Passer en mode clair', light: 'Passer en mode sombre' }, en: { dark: 'Switch to light mode', light: 'Switch to dark mode' } }[lang][theme]} className="focus-ring grid h-10 w-10 shrink-0 place-items-center rounded-full text-text/80 hover:text-text hover:bg-text/[0.06]">{theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}</button>
+          <a href="#contact" onClick={scrollToId('contact')} className="focus-ring ml-1 px-4 py-2.5 rounded-full whitespace-nowrap bg-text text-ink font-medium hover:opacity-85">{t.nav.contact}</a>
         </div>
       </nav>
 
       {/* --- FLOATING WHATSAPP --- */}
-      <a href={`https://wa.me/${profileData.whatsapp}`} target="_blank" rel="noopener noreferrer" className="fixed bottom-6 right-6 z-40 bg-[#25D366] text-white p-3 md:p-4 rounded-full hover:brightness-110 print:hidden flex items-center justify-center" aria-label="WhatsApp">
+      <a href={`https://wa.me/${profileData.whatsapp}`} target="_blank" rel="noopener noreferrer" className="fixed bottom-6 right-6 z-40 bg-[#25D366] text-white p-3 md:p-4 rounded-full shadow-float hover:brightness-110 print:hidden flex items-center justify-center" aria-label="WhatsApp">
         <MessageCircle className="w-6 h-6 md:w-7 md:h-7" fill="white" />
       </a>
 
       {/* --- CONTENT --- */}
-      <main className="mx-auto max-w-7xl px-4 md:px-8 print:bg-white print:text-black print:pt-0">
+      <main>
         
         {/* HERO */}
         <ImpactStory lang={lang}>
-          <h1 className="text-6xl md:text-7xl xl:text-8xl font-semibold tracking-tight text-text leading-[0.95]">{profileData.name}</h1>
-          <p className="mt-5 text-xl md:text-2xl text-signal">{profileData.title}</p>
-          <p className="text-base md:text-lg text-muted">{t.availability}</p>
-          <p className="mt-6 text-base md:text-lg leading-relaxed text-text/85 max-w-xl">{profileData.subtitle}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#open-source" onClick={scrollToId('open-source')} className="inline-flex items-center min-h-[48px] px-6 rounded-full bg-text text-ink font-medium hover:bg-signal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal">{t.viewProjects}</a>
-            <a href={profileData.cvUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-[48px] px-6 rounded-full border border-line text-text hover:border-signal focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal">{t.downloadCV}</a>
+          <h1 className="text-[3.9rem] md:text-8xl xl:text-[7.25rem] font-semibold tracking-[-0.045em] text-text leading-[0.94]">{profileData.name}</h1>
+          <p className="mt-4 md:mt-6 text-[1.375rem] md:text-[1.75rem] font-semibold leading-tight tracking-[-0.018em] text-text text-balance">{profileData.title}</p>
+          <p className="mt-1.5 text-lg md:text-xl text-muted">{t.availability}</p>
+          <p className="mt-4 md:mt-6 text-[1.0625rem] md:text-xl leading-normal md:leading-relaxed text-muted max-w-xl">{profileData.subtitle}</p>
+          <div className="mt-6 md:mt-8 flex flex-wrap gap-3">
+            <a href="#open-source" onClick={scrollToId('open-source')} className="focus-ring inline-flex items-center min-h-[50px] px-6 rounded-full bg-signal text-ink text-[1.0625rem] font-medium hover:opacity-90">{t.viewProjects}</a>
+            <a href={profileData.cvUrl} target="_blank" rel="noopener noreferrer" className="focus-ring inline-flex items-center min-h-[50px] px-6 rounded-full bg-text/[0.07] text-text text-[1.0625rem] font-medium hover:bg-text/[0.12]">{t.downloadCV}</a>
           </div>
         </ImpactStory>
 
         <OpenSource title={t.openSource} cta={t.viewCode} items={openSourceData} />
         <Sites lang={lang} />
-        <Skills title={t.stack} groups={lang === 'fr' ? skills : translateSkills(skills)} />
-        <Experience title={t.experience} more={t.more} items={experiencesData} />
+        <Skills title={t.stack} groups={lang === 'fr' ? skills : translateSkills(skills)} objects={SKILL_OBJECTS} />
+        <Experience title={t.experience} more={t.more} less={t.less} items={experiencesData} />
         <Projects title={t.selectedWork} loading={loadingProjects} waiting={t.waiting} items={projects} openLightbox={openLightbox} />
         <Education title={t.education} schools={education} />
         <Certifications title={t.certifications} more={t.moreCerts} less={t.less} valid={t.validUntil} lang={lang} groups={CERTIFICATIONS} />
@@ -591,29 +597,6 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <style>{`
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #050505; }
-        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #81D8D0; }
-        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-        
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in { animation: fadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        
-        @media print {
-            .print\\:hidden { display: none !important; }
-            .print\\:bg-white { background-color: white !important; color: black !important; }
-            body { background-color: white !important; }
-            .fixed { position: static !important; }
-        }
-      `}</style>
     </div>
   );
 }

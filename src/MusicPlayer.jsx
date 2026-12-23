@@ -140,7 +140,7 @@ const MusicPlayer = () => {
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
             className="overflow-hidden"
           >
-            <div className="bg-[#121212]/90 backdrop-blur-xl border border-white/10 p-3 rounded-2xl flex items-center gap-4 shadow-2xl min-w-[280px]">
+            <div className="bg-card/85 backdrop-blur-xl backdrop-saturate-150 p-3 rounded-[22px] flex items-center gap-4 shadow-float min-w-[280px]">
               
               {/* Cover Art avec animation */}
               <div className="relative w-12 h-12 shrink-0">
@@ -158,7 +158,7 @@ const MusicPlayer = () => {
               {/* Info & Visualizer */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <p className="text-xs font-bold text-white truncate max-w-[120px]">
+                  <p className="text-xs font-semibold text-text truncate max-w-[120px]">
                     {PLAYLIST[currentTrack].title}
                   </p>
                   {isPlaying && (
@@ -166,7 +166,7 @@ const MusicPlayer = () => {
                       {[1,2,3].map(i => (
                         <motion.div 
                           key={i}
-                          className="w-[2px] bg-[#81D8D0] rounded-full"
+                          className="w-[2px] bg-signal rounded-full"
                           animate={{ height: ["20%", "100%", "20%"] }}
                           transition={{ 
                             duration: 0.4 + (i * 0.1), 
@@ -178,15 +178,15 @@ const MusicPlayer = () => {
                     </div>
                   )}
                 </div>
-                <p className="text-[10px] text-zinc-400 truncate">{PLAYLIST[currentTrack].artist}</p>
+                <p className="text-[11px] text-muted truncate">{PLAYLIST[currentTrack].artist}</p>
               </div>
 
               {/* Contrôles */}
               <div className="flex items-center gap-1">
-                <button onClick={togglePlay} className="p-2 text-white hover:text-[#81D8D0] transition-colors">
+                <button onClick={togglePlay} className="p-2 text-text hover:text-signal transition-colors">
                   {isPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
                 </button>
-                <button onClick={playRandomTrack} className="p-2 text-white hover:text-[#81D8D0] transition-colors">
+                <button onClick={playRandomTrack} className="p-2 text-text hover:text-signal transition-colors">
                   <SkipForward size={16} />
                 </button>
               </div>
@@ -199,12 +199,8 @@ const MusicPlayer = () => {
       {/* --- Bouton Toggle (Rond) --- */}
       <motion.button
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-12 h-12 rounded-full flex items-center justify-center border transition-all duration-300 shadow-[0_0_20px_rgba(0,0,0,0.3)] z-50
-          ${isOpen 
-            ? "bg-[#121212]/90 border-[#81D8D0]/50 text-[#81D8D0]" 
-            : "bg-[#121212]/50 backdrop-blur-md border-white/10 text-white hover:border-[#81D8D0] hover:text-[#81D8D0]"
-          }
-        `}
+        aria-label={isOpen ? 'Fermer la musique' : 'Musique'}
+        className={`focus-ring w-12 h-12 rounded-full flex items-center justify-center bg-card/75 backdrop-blur-xl backdrop-saturate-150 shadow-float z-50 ${isOpen ? 'text-signal' : 'text-text'}`}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
       >
@@ -214,7 +210,7 @@ const MusicPlayer = () => {
           <div className="relative">
             <Disc size={24} className={isPlaying ? "animate-spin-slow opacity-100" : "opacity-80"} />
             {isPlaying && (
-              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-[#81D8D0] rounded-full border-2 border-[#121212] animate-pulse" />
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-signal rounded-full border-2 border-card animate-pulse" />
             )}
           </div>
         )}

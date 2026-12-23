@@ -2,11 +2,44 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  :root {
+    color-scheme: light;
+    --ink: 255 255 255; --panel: 245 245 247; --card: 255 255 255; --line: 218 218 223; --text: 29 29 31; --muted: 104 104 110; --signal: 0 102 204;
+    --blue: 0 113 227; --orange: 226 85 8; --amber: 178 98 0; --red: 215 42 36; --green: 0 130 72; --teal: 0 125 122; --purple: 137 68 220; --pink: 212 30 98; --indigo: 84 80 214;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / .04), 0 18px 40px -16px rgb(20 28 60 / .16);
+    --shadow-phone: 0 2px 6px rgb(0 0 0 / .10), 0 36px 60px -24px rgb(20 28 60 / .38);
+    --shadow-float: 0 1px 2px rgb(0 0 0 / .06), 0 10px 30px -8px rgb(20 28 60 / .22);
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --ink: 0 0 0; --panel: 16 16 18; --card: 29 29 32; --line: 56 56 61; --text: 245 245 247; --muted: 161 161 168; --signal: 86 170 255;
+    --blue: 77 163 255; --orange: 255 159 64; --amber: 255 204 64; --red: 255 110 102; --green: 76 214 122; --teal: 88 212 204; --purple: 194 128 255; --pink: 255 116 163; --indigo: 146 144 255;
+    --shadow-card: inset 0 0 0 1px rgb(255 255 255 / .05);
+    --shadow-phone: 0 0 0 1px rgb(255 255 255 / .12), 0 40px 70px -30px rgb(0 0 0 / .9);
+    --shadow-float: inset 0 0 0 1px rgb(255 255 255 / .08), 0 10px 30px -8px rgb(0 0 0 / .7);
+  }
+  html { background: rgb(var(--ink)); }
+  body { font-kerning: normal; text-rendering: optimizeLegibility; }
+  ::selection { background: rgb(var(--signal) / .25); }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[1180px] px-5 md:px-10; }
+  .link { @apply text-signal underline decoration-1 underline-offset-4 decoration-signal/40 hover:decoration-signal; }
+  .focus-ring { @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+/* Changement de thème : la nouvelle palette s'ouvre depuis le bouton */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
 /* Impression propre A4 */
 @page { size: A4; margin: 10mm; }
 @media print {
-  header, .print\:hidden { display: none !important; }
+  header, .print\:hidden, canvas { display: none !important; }
   main { padding: 0 !important; }
   a { color: inherit; text-decoration: none; }
-  .shadow-xl, .shadow-sm { box-shadow: none !important; }
+  .fixed { position: static !important; }
 }

@@ -1,10 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import { animate, useInView, useReducedMotion } from 'framer-motion';
-import { draw, layOut, loadShapes, runScene } from './dots';
+import { draw, layOut, loadObjects, runScene } from './dots';
+import { hue } from './Objects';
 
-/* L'accueil et les chiffres clés partagent les mêmes points : au défilement, ils dessinent l'objet dont on parle. */
+/* L'accueil et les chiffres clés partagent les mêmes points : au défilement, ils dessinent l'objet dont on parle, qui devient plein. */
 
-const SHAPES = ['cloud', 'register', 'kiosk', 'truck', 'motor', 'search', 'chip'];
+const OBJECTS = ['cloud', 'register', 'kiosk', 'truck', 'motor', 'search', 'chip'];
 const STORY = {
   fr: {
     label: 'Chiffres clés',
@@ -43,21 +44,21 @@ function Dots({ story }) {
       for (let i = 1; i < at.length; i++) if (line < at[i]) return i - 1 + (line - at[i - 1]) / (at[i] - at[i - 1]);
       return at.length - 1;
     };
-    loadShapes().then((data) => {
+    loadObjects(OBJECTS).then((data) => {
       if (!alive) return;
-      stop = runScene(canvas.current, (w, h) => { layouts = layOut(data, SHAPES, w, h, window.innerWidth >= 1024 ? 0 : 72); }, (ctx, w, h, time, dt) => {
+      stop = runScene(canvas.current, (w, h) => { layouts = layOut(data, OBJECTS, w, h, window.innerWidth >= 1024 ? 0 : 76, window.innerWidth >= 1024 ? 0.86 : 0.94); }, (ctx, w, h, time, dt) => {
         const goal = reduced ? Math.round(target()) : target();
         shown = shown < 0 || reduced ? goal : shown + (goal - shown) * (1 - Math.exp(-dt / 90));
-        const i = Math.min(SHAPES.length - 2, Math.floor(shown)), t = Math.max(0, Math.min(1, (shown - i - 0.26) / 0.48));
-        draw(ctx, w, h, layouts[i], layouts[i + 1], t, time, reduced);
+        const i = Math.min(OBJECTS.length - 2, Math.floor(shown)), t = Math.max(0, Math.min(1, (shown - i - 0.26) / 0.48));
+        draw(ctx, w, h, layouts[i], layouts[i + 1], t, time, { still: reduced });
       });
-    });
+    }).catch(() => {});
     return () => { alive = false; stop?.(); };
   }, [reduced, story]);
   return <canvas ref={canvas} aria-hidden="true" className="block w-full h-full" />;
 }
 
-function Count({ step, lang }) {
+function Count({ step, lang, color }) {
   const ref = useRef(null);
   const reduced = useReducedMotion();
   const inView = useInView(ref, { once: true, margin: '0px 0px -25% 0px' });
@@ -72,7 +73,7 @@ function Count({ step, lang }) {
   return (
     <>
       <span className="sr-only">{show(step.to)} </span>
-      <span ref={ref} aria-hidden="true" className="block whitespace-nowrap tabular-nums text-7xl sm:text-8xl xl:text-9xl font-semibold tracking-tight text-text leading-none">{show(step.to)}</span>
+      <span ref={ref} aria-hidden="true" style={color} className="block whitespace-nowrap tabular-nums text-[4.75rem] sm:text-8xl xl:text-[8.5rem] font-semibold tracking-[-0.045em] leading-none">{show(step.to)}</span>
     </>
   );
 }
@@ -83,22 +84,22 @@ export default function ImpactStory({ lang, children }) {
   const story = useRef(null);
   const go = (e, id) => { e.preventDefault(); document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' }); };
   return (
-    <div ref={story} className="relative mb-20 lg:mb-24 lg:grid lg:grid-cols-2 lg:gap-10">
-      <div className="sticky top-0 z-10 h-[36svh] -mx-4 md:-mx-8 bg-gradient-to-b from-ink from-90% to-transparent pointer-events-none lg:order-2 lg:mx-0 lg:h-screen lg:bg-none print:hidden">
+    <div ref={story} className="wrap relative pb-20 lg:pb-32 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12">
+      <div className="sticky top-0 z-10 h-[34svh] -mx-5 md:-mx-10 bg-gradient-to-b from-ink from-90% to-transparent pointer-events-none lg:order-2 lg:mx-0 lg:h-screen lg:bg-none print:hidden">
         <Dots story={story} />
       </div>
       <div className="lg:order-1">
-        <section id="about" data-step="0" className="flex flex-col justify-center pt-5 pb-[16svh] lg:min-h-screen lg:py-24">{children}</section>
+        <section id="about" data-step="0" className="flex flex-col justify-center pt-3 pb-[18svh] lg:min-h-screen lg:py-24">{children}</section>
         <section id="impact" aria-label={t.label}>
           {t.steps.map((step, i) => (
-            <div key={i} data-step={i + 1} className="flex flex-col justify-center min-h-[62svh] lg:min-h-[88vh] print:min-h-0 print:py-4">
+            <div key={i} data-step={i + 1} className="flex flex-col justify-center min-h-[64svh] lg:min-h-screen print:min-h-0 print:py-4">
               <h2>
-                <Count step={step} lang={lang} />
-                <span className="block mt-3 text-xl md:text-2xl text-text font-medium max-w-md">{step.title}</span>
+                <Count step={step} lang={lang} color={hue(OBJECTS[i + 1])} />
+                <span className="block mt-4 text-2xl md:text-[1.75rem] leading-tight tracking-[-0.015em] text-text font-semibold max-w-md text-balance">{step.title}</span>
               </h2>
-              <p className="mt-3 text-base md:text-lg text-text/85 leading-relaxed max-w-md">{step.text}</p>
-              <p className="mt-3 text-base text-signal">{step.where}</p>
-              {step.link && <a href={step.link[0]} onClick={(e) => go(e, step.link[0])} className="mt-2 w-fit text-base text-text underline decoration-1 underline-offset-4 decoration-signal/50 hover:decoration-signal focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal">{step.link[1]}</a>}
+              <p className="mt-4 text-[1.0625rem] md:text-xl text-muted leading-relaxed max-w-md">{step.text}</p>
+              <p className="mt-4 text-base font-medium text-text">{step.where}</p>
+              {step.link && <a href={step.link[0]} onClick={(e) => go(e, step.link[0])} className="link focus-ring mt-3 w-fit text-lg">{step.link[1]}</a>}
             </div>
           ))}
         </section>

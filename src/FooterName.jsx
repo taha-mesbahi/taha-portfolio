@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
+import { useTheme } from './theme';
 
 /*
   Fin de page : le nuage de points de l'accueil revient et forme le nom.
@@ -7,13 +8,16 @@ import { useReducedMotion } from 'framer-motion';
 */
 
 const TAU = Math.PI * 2;
+// Dégradé de gauche à droite, assez foncé en mode clair et assez clair en mode sombre
+const STOPS = { light: [[0, 113, 227], [94, 92, 230], [175, 82, 222], [255, 45, 110], [255, 120, 10]], dark: [[64, 156, 255], [125, 122, 255], [200, 120, 255], [255, 100, 150], [255, 165, 60]] };
+const shade = (k, stops) => { const p = Math.max(0, Math.min(0.9999, k)) * (stops.length - 1), i = p | 0, f = p - i; return stops[i].map((v, c) => Math.round(v + (stops[i + 1][c] - v) * f)); };
 const seeded = (i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
 
 /** Place un point par case de trame couverte par le texte. */
 function sampleName(w, h, lines) {
   const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h);
   const g = c.getContext('2d', { willReadFrequently: true });
-  const font = (s) => `800 ${s}px "Bricolage Grotesque Variable", sans-serif`;
+  const font = (s) => `700 ${s}px -apple-system, BlinkMacSystemFont, "Inter Variable", system-ui, sans-serif`;
   let size = h / lines.length / 0.95;
   g.font = font(size);
   size *= Math.min(1, (w * 0.98) / Math.max(...lines.map((l) => g.measureText(l).width)));
@@ -30,6 +34,7 @@ function sampleName(w, h, lines) {
 export default function FooterName({ name }) {
   const canvas = useRef(null);
   const reduced = useReducedMotion();
+  const theme = useTheme();
 
   useEffect(() => {
     const el = canvas.current, ctx = el.getContext('2d');
@@ -39,6 +44,7 @@ export default function FooterName({ name }) {
       if (!box.width) return;
       w = box.width; h = box.height; el.width = Math.round(w * ratio); el.height = Math.round(h * ratio); ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       dots = sampleName(w, h, w < 700 ? name.split(' ') : [name]); shown = -1;
+      dots.forEach((d) => { d.rgb = shade(d.x / w, STOPS[theme]).join(','); });
     };
     const tick = () => {
       frame = 0; if (!visible) return;
@@ -55,8 +61,8 @@ export default function FooterName({ name }) {
       if (busy) {
         ctx.clearRect(0, 0, w, h);
         for (const d of dots) {
-          const k = Math.max(0, Math.min(1, shown * 1.35 - d.wait)), t = 1 - (1 - k) ** 3, near = Math.min(1, Math.hypot(d.px, d.py) / 14);
-          ctx.fillStyle = `rgba(${129 + 126 * near | 0},${216 - 73 * near | 0},${208 - 118 * near | 0},${0.25 + 0.75 * t})`;
+          const k = Math.max(0, Math.min(1, shown * 1.35 - d.wait)), t = 1 - (1 - k) ** 3;
+          ctx.fillStyle = `rgba(${d.rgb},${0.25 + 0.75 * t})`;
           ctx.beginPath(); ctx.arc(d.sx + (d.x - d.sx) * t + d.px, d.sy + (d.y - d.sy) * t + d.py, d.r, 0, TAU); ctx.fill();
         }
       }
@@ -67,10 +73,10 @@ export default function FooterName({ name }) {
     const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !frame) { shown = -1; frame = requestAnimationFrame(tick); } });
     const sized = new ResizeObserver(build);
     // La police doit être prête avant de tracer le nom
-    document.fonts.load('800 100px "Bricolage Grotesque Variable"', name).finally(() => { if (alive) { build(); sized.observe(el); seen.observe(el); } });
+    document.fonts.load('700 100px "Inter Variable"', name).finally(() => { if (alive) { build(); sized.observe(el); seen.observe(el); } });
     el.addEventListener('pointermove', move); el.addEventListener('pointerleave', leave);
     return () => { alive = false; cancelAnimationFrame(frame); seen.disconnect(); sized.disconnect(); el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); };
-  }, [name, reduced]);
+  }, [name, reduced, theme]);
 
   return <canvas ref={canvas} role="img" aria-label={name} className="block w-full h-[240px] sm:h-[300px] md:h-[clamp(140px,17vw,220px)] touch-pan-y print:hidden" />;
 }
