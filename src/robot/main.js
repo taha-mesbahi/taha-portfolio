@@ -1,13 +1,13 @@
 /*
   Le robot de l'écran de chargement pendant les fêtes. Il suit le curseur, et son bonnet suit sa tête.
-  La scène vient toujours de sa page publique chez Spline, avec le moteur que cette page indique. On la démarre ici pour connaître, à chaque image, la position exacte de la tête.
+  La scène est copiée à côté du site à chaque publication (scripts/robot.mjs). On la démarre ici pour connaître, à chaque image, la position exacte de la tête.
   Cette page est ouverte dans un cadre isolé (sandbox) : le moteur extérieur n'a accès ni au site, ni à ses données.
   Si quoi que ce soit échoue, le site revient au robot d'origine.
 */
 import { createPaper, fit } from '../festive';
 import { createHat, times } from './hat';
 import { FIT } from './fit';
-import { SCENE } from './scene';
+import { SCENE, unpack } from './scene';
 
 const $ = (id) => document.getElementById(id), tell = (word) => window.parent !== window && window.parent.postMessage(`robot:${word}`, '*');
 tell('la');
@@ -22,12 +22,21 @@ for (const name of ['localStorage', 'sessionStorage']) {
   try { void window[name]; } catch { const kept = new Map(); Object.defineProperty(window, name, { configurable: true, value: { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => { kept.set(k, String(v)); }, removeItem: (k) => { kept.delete(k); }, clear: () => kept.clear(), key: (i) => [...kept.keys()][i] ?? null, get length() { return kept.size; } } }); }
 }
 
+// Notre copie de la scène d'abord. Safari refuse de lire la page de Spline, elle ne sert que de secours
+async function scene() {
+  try {
+    const r = await fetch(`${import.meta.env.BASE_URL}robot/scene.bin`); if (!r.ok) throw new Error(`copie : ${r.status}`);
+    const file = new Uint8Array(await r.arrayBuffer()), cut = 1 + file[0], engine = new TextDecoder().decode(file.subarray(1, cut)); if (!/^https:\/\/unpkg\.com\/@splinetool\/runtime@[\d.]+\/build\/runtime\.js$/.test(engine)) throw new Error('copie illisible');
+    note(`copie de la scène lue : ${file.length}`); return { engine, data: file.slice(cut) };
+  } catch (error) {
+    note(`copie ratée : ${error}`); const r = await fetch(SCENE, { cache: 'no-store' }); if (!r.ok) throw new Error(`scène : ${r.status}`);
+    const found = unpack(await r.text()); note(`scène lue chez Spline : ${found.data.length}`); return found;
+  }
+}
+
 async function load() {
-  const page = await fetch(SCENE).then((r) => { if (!r.ok) throw new Error(`scène : ${r.status}`); return r.text(); });
-  note(`scène lue : ${page.length}`); const engine = page.match(/https:\/\/unpkg\.com\/@splinetool\/runtime@\d+\.\d+\.\d+\/build\/runtime\.js/)?.[0], from = page.indexOf('app.start([') + 10, to = page.indexOf(']', from) + 1;
-  if (!engine || from < 10 || to < from) throw new Error('scène illisible');
-  const { Application } = await import(/* @vite-ignore */ engine); note(`moteur lu : ${typeof Application}`); const app = new Application($('scene'));
-  return { app, data: new Uint8Array(JSON.parse(page.slice(from, to))).buffer };
+  const { engine, data } = await scene(), { Application } = await import(/* @vite-ignore */ engine); note(`moteur lu : ${typeof Application}`);
+  return { app: new Application($('scene')), data: data.buffer };
 }
 
 function dress(app) {
