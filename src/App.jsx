@@ -2,7 +2,7 @@ import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
 import { auth, googleProvider } from './firebase'
 import { 
   
-  Shield, LogOut, Mail, Phone, MapPin, Linkedin, Download, 
+  Shield, LogOut, Mail, Phone, MapPin, Linkedin, Github, Download, 
   CheckCircle2, GraduationCap, Languages, ArrowUpRight, ArrowRight, 
   ExternalLink, Terminal, FileText, Cpu, Briefcase, Layers,
   MessageCircle, Send, Globe, Database, Code, Zap, Award,
@@ -13,8 +13,6 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from "framer-motion";
 import { collection, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { db } from './firebase';
-import html2canvas from "html2canvas"; // Kept if you need custom capture
-import jsPDF from "jspdf"; // Kept if you need custom capture
 import MusicPlayer from './MusicPlayer';
 import emailjs from '@emailjs/browser';
 
@@ -76,9 +74,9 @@ sessionStorage.setItem('visitor_alert_sent', 'true');
 
 const TRANSLATIONS = {
   fr: {
-    role: "Ingénieur Data & Transformation Digitale",
-    subtitle: "Apprenti ingénieur (INSA Rouen). Optimisation de process, analytics temps réel, apps métiers sécurisées et cyber‑résilience.",
-    availability: "Ouvert aux opportunités",
+    role: "Lead Software Engineer & Technical Product Owner",
+    subtitle: "Ingénieur INSA Rouen Normandie. Je pars du besoin métier, je conçois le système, j’écris le code et je le suis en production.",
+    availability: "En poste chez IDEA Informatique",
     viewProjects: "Voir les projets",
     downloadCV: "Télécharger CV",
     impact: "Impact Métrique",
@@ -88,9 +86,12 @@ const TRANSLATIONS = {
     liveDeployed: "En production & Déployé",
     education: "Formation",
     certifications: "Certifications & Accréditations",
+    openSource: "Open source",
+    openSourceNote: "Code public sur GitHub",
+    viewCode: "Voir le code",
     contactTitle: "Initialiser Connexion",
-    contactDesc: "Disponible pour de nouveaux projets, missions freelance ou opportunités de carrière.",
-    nav: { profile: "Profil", work: "Projets", exp: "Exp", stack: "Stack", contact: "Contact" },
+    contactDesc: "Une question technique, un retour sur un projet open source ou l’envie d’échanger ? Écrivez-moi.",
+    nav: { profile: "Profil", openSource: "Open source", work: "Projets", exp: "Exp", stack: "Stack", contact: "Contact" },
     stats: [
         { label: "Optimisation rapidité", value: "+37%" },
         { label: "Erreurs en moins", value: "-80%" },
@@ -99,9 +100,9 @@ const TRANSLATIONS = {
     ]
   },
   en: {
-    role: "Data Engineer & Digital Transformation",
-    subtitle: "Apprentice Engineer (INSA Rouen). Process optimization, real-time analytics, secure business apps, and cyber-resilience.",
-    availability: "Open to opportunities",
+    role: "Lead Software Engineer & Technical Product Owner",
+    subtitle: "INSA Rouen Normandie graduate. I start from the business problem, design the system, write the code and look after it in production.",
+    availability: "Currently at IDEA Informatique",
     viewProjects: "View Projects",
     downloadCV: "Download Resume",
     impact: "Impact Metrics",
@@ -111,9 +112,12 @@ const TRANSLATIONS = {
     liveDeployed: "Live & Deployed",
     education: "Education",
     certifications: "Certifications & Awards",
+    openSource: "Open source",
+    openSourceNote: "Public code on GitHub",
+    viewCode: "View code",
     contactTitle: "Initialize Connection",
-    contactDesc: "Available for new projects, freelance missions, or career opportunities.",
-    nav: { profile: "Profile", work: "Work", exp: "Exp", stack: "Stack", contact: "Contact" },
+    contactDesc: "A technical question, feedback on an open source project, or just want to talk? Get in touch.",
+    nav: { profile: "Profile", openSource: "Open source", work: "Work", exp: "Exp", stack: "Stack", contact: "Contact" },
     stats: [
         { label: "Speed Optimization", value: "+37%" },
         { label: "Error Reduction", value: "-80%" },
@@ -127,18 +131,35 @@ const getProfile = (lang) => ({
   name: "Taha Mesbahi",
   title: TRANSLATIONS[lang].role,
   subtitle: TRANSLATIONS[lang].subtitle,
-  location: "Rouen, France",
+  location: "Montpellier, France",
   email: "tahamesbahi123@gmail.com",
   phone: "+33 6 99 72 31 51",
   whatsapp: "33699723151",
   linkedin: "https://www.linkedin.com/in/tahamesbahi",
+  github: "https://github.com/taha-mesbahi",
   cvUrl: "https://firebasestorage.googleapis.com/v0/b/authentif-portfolio-tm-github.firebasestorage.app/o/cv%2FCV%20Taha%20MESBAHI%20ATS%20Friendly%20FR.pdf?alt=media&token=7e53f8ef-50d0-461b-864a-2be339ec7232"
 });
 
 const getExperiences = (lang) => {
     const isEn = lang === 'en';
     return [
-            {
+      {
+        company: "IDEA Informatique",
+        logo: null,
+        link: null,
+        role: "Lead Software Engineer & Technical Product Owner",
+        period: isEn ? "Oct. 2026 — Today" : "Oct. 2026 — Aujourd’hui",
+        location: "Montpellier",
+        bullets: isEn ? [
+          "Lead the engineering of point-of-sale software.",
+          "Technical product ownership: point of sale, French fiscal rules and monitoring."
+        ] : [
+          "Direction technique d’un logiciel d’encaissement.",
+          "Product ownership technique : encaissement, conformité fiscale française et supervision."
+        ],
+        tags: ["Lead", "Product", "POS", isEn ? "Fiscal compliance" : "Conformité fiscale"]
+      },
+      {
         company: "MS Food",
         logo: null,
         link: null,
@@ -275,6 +296,39 @@ const getExperiences = (lang) => {
     ];
 };
 
+const getOpenSource = (lang) => {
+  const isEn = lang === 'en';
+  return [
+    {
+      name: "Silex",
+      url: "https://github.com/taha-mesbahi/silex",
+      image: "open-source/silex-dark.svg",
+      description: isEn
+        ? "A local AI engine for Apple Silicon Macs, written from scratch in Rust and Metal. It can run a 30B model in 6.2 GiB of memory instead of 16.3, at the cost of speed. The measurements are public."
+        : "Un moteur d’IA locale pour Mac Apple Silicon, écrit de zéro en Rust et Metal. Il peut faire tourner un modèle 30B dans 6,2 Gio de mémoire au lieu de 16,3, au prix de la vitesse. Les mesures sont publiques.",
+      stack: ["Rust", "Metal", "LLM"]
+    },
+    {
+      name: "Before You Ship",
+      url: "https://github.com/taha-mesbahi/before-you-ship",
+      image: "open-source/before-you-ship-dark.svg",
+      description: isEn
+        ? "A strict release gate for developers and their coding agents. It turns 20 public failures into checks. What could not be checked is not a pass."
+        : "Un contrôle strict avant mise en production, pour les développeurs et leurs agents IA. Il transforme 20 pannes publiques en vérifications. Ce qui n’a pas pu être vérifié n’est pas validé.",
+      stack: ["Node.js", "OWASP ASVS", "OSV", "CISA KEV"]
+    },
+    {
+      name: "BitBridge",
+      url: "https://github.com/taha-mesbahi/bitbridge",
+      image: "open-source/bitbridge-dark.svg",
+      description: isEn
+        ? "A Mac installer that opens BitLocker drives in Finder, read-only. Built on anylinuxfs. The recovery key stays in the macOS Keychain."
+        : "Un installeur Mac qui ouvre les disques BitLocker dans le Finder, en lecture seule. Il s’appuie sur anylinuxfs. La clé de récupération reste dans le trousseau macOS.",
+      stack: ["macOS", "Shell", "AppleScript"]
+    }
+  ];
+};
+
 // FULL CERTIFICATIONS LIST PRESERVED
 const certifications = [
   { title: "ISO/IEC 27001 Information Security Associate™", org: "SkillFront", date: "2025", domain: "Sécurité" },
@@ -327,7 +381,7 @@ const education = [
 
 const skills = {
   "Data & Analytics": [ "Excel avancé", "SQL (MySQL/PSQL)", "BigQuery", "GCP", "Looker", "Spotfire", "Power BI", "AppSheet", "IBM SPSS", "SAP (S/4HANA, BTP)", "QuickWit", "RipGrep" ],
-  "Développement": [ "Node.js", "PHP", "Vue.js", "JavaScript", "TypeScript", "HTML", "CSS", "C", "Java", "Matlab/Scilab", "UML", "Git", "Firebase", "LaTeX" ],
+  "Développement": [ "Rust", "Kotlin", "Swift", "Python", "Node.js", "PHP", "Vue.js", "JavaScript", "TypeScript", "HTML", "CSS", "C", "Java", "Matlab/Scilab", "UML", "Git", "Firebase", "LaTeX" ],
   "IoT & Industrie 4.0": [ "Node‑RED", "OPC UA", "Arduino", "Capteurs Keyence", "Automatisation", "PLC (Siemens/Schneider)", "Step7, WinCC", "Grafana" ],
   "Automatisation": [ "n8n", "Zapier", "Workflows", "AppSheet" ],
   "IA & Chatbots": [ "LlamaIndex", "IA prompting", "VAPI", "Twilio", "ElevenLabs", "Agents conversationnels" ],
@@ -348,9 +402,9 @@ const SchemaMarkup = ({ profile }) => {
         "name": profile.name,
         "jobTitle": profile.title,
         "url": "https://tahamesbahi.com",
-        "sameAs": [ profile.linkedin, "https://github.com/tahamesbahi" ],
+        "sameAs": [ profile.linkedin, profile.github ],
         "email": profile.email,
-        "address": { "@type": "PostalAddress", "addressLocality": "Rouen", "addressCountry": "France" }
+        "address": { "@type": "PostalAddress", "addressLocality": "Montpellier", "addressCountry": "France" }
     };
     return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />;
 };
@@ -362,8 +416,8 @@ const SEOHead = ({ lang, profile }) => {
         const metaDesc = document.querySelector('meta[name="description"]');
         if (metaDesc) {
             metaDesc.content = lang === 'fr' 
-                ? `Portfolio de ${profile.name}. Expert en Industrie 4.0, Data et Cybersécurité.`
-                : `Portfolio of ${profile.name}. Expert in Industry 4.0, Data, and Cybersecurity.`;
+                ? `Portfolio de ${profile.name}, ingénieur logiciel à Montpellier : logiciels d’encaissement, projets open source, data et cybersécurité.`
+                : `Portfolio of ${profile.name}, software engineer in Montpellier: point-of-sale software, open source projects, data and cybersecurity.`;
         }
     }, [lang, profile]);
     return null;
@@ -535,6 +589,7 @@ export default function App() {
   const t = TRANSLATIONS[lang];
   const profileData = getProfile(lang);
   const experiencesData = getExperiences(lang);
+  const openSourceData = getOpenSource(lang);
   const displayStats = t.stats;
 
   // Initialization
@@ -615,6 +670,9 @@ export default function App() {
            <a href="#about" onClick={scrollToId('about')} className="px-3 md:px-4 py-2 rounded-full text-[10px] md:text-xs font-medium hover:bg-white/10 hover:text-white transition-all flex items-center gap-1 whitespace-nowrap">
              <Terminal size={12} className="opacity-50"/> {t.nav.profile}
            </a>
+           <a href="#open-source" onClick={scrollToId('open-source')} className="px-3 md:px-4 py-2 rounded-full text-[10px] md:text-xs font-medium hover:bg-white/10 hover:text-white transition-all whitespace-nowrap">
+             {t.nav.openSource}
+           </a>
            <a href="#projects" onClick={scrollToId('projects')} className="px-3 md:px-4 py-2 rounded-full text-[10px] md:text-xs font-medium hover:bg-white/10 hover:text-white transition-all whitespace-nowrap">
              {t.nav.work}
            </a>
@@ -630,6 +688,9 @@ export default function App() {
            </button>
            <a href={profileData.linkedin} target="_blank" className="p-2 rounded-full hover:bg-white/10 hover:text-[#0077b5] transition-colors shrink-0">
              <Linkedin size={14} />
+           </a>
+           <a href={profileData.github} target="_blank" rel="noopener noreferrer" title="GitHub" className="p-2 rounded-full hover:bg-white/10 hover:text-white transition-colors shrink-0">
+             <Github size={14} />
            </a>
            <button onClick={handleAdminClick} className="p-2 rounded-full hover:bg-white/10 hover:text-red-400 transition-colors shrink-0">
              <Shield size={14} />
@@ -687,6 +748,35 @@ export default function App() {
                  </div>
               </DarkGlassCard>
            </div>
+        </section>
+
+        {/* OPEN SOURCE */}
+        <section id="open-source" className="mb-24 pt-10 border-t border-white/5">
+            <div className="flex items-end justify-between mb-10">
+                <h2 className="text-2xl md:text-3xl text-white font-medium flex items-center gap-3">
+                    <Github size={24} className="text-[#81D8D0]"/> {t.openSource}
+                </h2>
+                <div className="text-xs md:text-sm text-zinc-500">{t.openSourceNote}</div>
+            </div>
+            <div className="space-y-6">
+                {openSourceData.map((p) => (
+                    <DarkGlassCard key={p.name}>
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+                            <img src={import.meta.env.BASE_URL + p.image} alt="" loading="lazy" className="w-full h-auto" />
+                            <div>
+                                <h3 className="text-lg font-medium text-white mb-2">{p.name}</h3>
+                                <p className="text-sm text-zinc-400 leading-relaxed mb-4">{p.description}</p>
+                                <div className="flex flex-wrap gap-2 mb-4">
+                                    {p.stack.map(s => <Badge key={s} variant="cyan">{s}</Badge>)}
+                                </div>
+                                <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-[#81D8D0] hover:underline">
+                                    {t.viewCode} <ExternalLink size={12}/>
+                                </a>
+                            </div>
+                        </div>
+                    </DarkGlassCard>
+                ))}
+            </div>
         </section>
 
         {/* SKILLS */}
@@ -896,8 +986,8 @@ export default function App() {
                     <div className="absolute inset-0 opacity-20 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#81D8D0] via-transparent to-transparent"></div>
                     <div className="text-center z-10">
                         <MapPin size={40} className="text-[#81D8D0] mx-auto mb-4 animate-bounce"/>
-                        <h3 className="text-white text-xl font-medium">Rouen, France</h3>
-                        <p className="text-zinc-500 text-sm">Normandie • Paris • Remote</p>
+                        <h3 className="text-white text-xl font-medium">{profileData.location}</h3>
+                        <p className="text-zinc-500 text-sm">Occitanie</p>
                     </div>
                 </div>
              </div>
