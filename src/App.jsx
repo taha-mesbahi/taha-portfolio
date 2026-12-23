@@ -2,7 +2,7 @@ import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
 import { auth, googleProvider } from './firebase'
 import { MessageCircle, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react"
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from "framer-motion";
 import { collection, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { db } from './firebase';
@@ -10,7 +10,8 @@ import MusicPlayer from './MusicPlayer';
 import Consent from './Consent';
 import ImpactStory from './ImpactStory';
 import Sites from './Sites';
-import { OpenSource, Skills, Experience, Projects, Education, Contact } from './Sections';
+import { OpenSource, Skills, Experience, Projects, Education, Certifications, Contact } from './Sections';
+import { CERTIFICATIONS } from './certifications';
 
 // ==========================================
 // 1. TRANSLATIONS & DATA
@@ -27,14 +28,14 @@ const TRANSLATIONS = {
     experience: "Parcours",
     selectedWork: "Projets",
     education: "Formation",
-    certifications: "Certifications",
+    certifications: (n) => `${n} certifications et formations`,
+    moreCerts: (n) => `${n} de plus`,
+    validUntil: (y) => `valable jusqu’en ${y}`,
     openSource: "Open source",
     viewCode: "Voir le code",
-    more: (n) => `${n} points de plus`,
+    more: (n) => (n > 1 ? `${n} points de plus` : 'Un point de plus'),
+    less: 'Réduire',
     waiting: "Chargement des projets",
-    all: "Tous les domaines",
-    showAll: (n) => `Afficher les ${n} certifications`,
-    showLess: "Réduire la liste",
     contactTitle: "Contact",
     contactDesc: "Une question technique, un retour sur un projet open source ou l’envie d’échanger ? Écrivez-moi.",
     nav: { profile: "Profil", openSource: "Open source", sites: "Sites", work: "Projets", exp: "Parcours", stack: "Compétences", contact: "Contact" }
@@ -49,14 +50,14 @@ const TRANSLATIONS = {
     experience: "Experience",
     selectedWork: "Projects",
     education: "Education",
-    certifications: "Certifications",
+    certifications: (n) => `${n} certifications and courses`,
+    moreCerts: (n) => `${n} more`,
+    validUntil: (y) => `valid until ${y}`,
     openSource: "Open source",
     viewCode: "View code",
-    more: (n) => `${n} more points`,
+    more: (n) => (n > 1 ? `${n} more points` : 'One more point'),
+    less: 'Show less',
     waiting: "Loading projects",
-    all: "All fields",
-    showAll: (n) => `Show all ${n} certifications`,
-    showLess: "Show fewer",
     contactTitle: "Contact",
     contactDesc: "A technical question, feedback on an open source project, or just want to talk? Get in touch.",
     nav: { profile: "Profile", openSource: "Open source", sites: "Websites", work: "Projects", exp: "Experience", stack: "Skills", contact: "Contact" }
@@ -87,18 +88,30 @@ const getExperiences = (lang) => {
         period: isEn ? "Oct. 2026 — Today" : "Oct. 2026 — Aujourd’hui",
         location: "Montpellier",
         bullets: isEn ? [
-          "Led NF525 compliance, the French fiscal standard for point of sale, for a 35-year-old business application.",
-          "Build Hélios Caisse, a point of sale for many registers and many stores, fully centralized.",
-          "Technical product ownership: point of sale, fiscal rules and monitoring."
+          "Lead NF525 compliance, the French fiscal standard for point of sale, for a 35-year-old business application, up to audit and certification preparation.",
+          "Build Hélios Caisse, a cross-platform point of sale for many registers and stores, fully centralized (React Native, TypeScript, Swift, Node.js).",
+          "Build Hélios Pulse, which monitors many sites and customers from one place, with Grafana, Prometheus, Loki, Tempo and OpenTelemetry.",
+          "Product: strategy, roadmap, architecture and development lead.",
+          "Data: Oracle 19c, PL/SQL, RMAN, SQLite, MariaDB, ETL and synchronization.",
+          "Security: OWASP ASVS hardening, TLS, OAuth 2.0, RBAC, ECDSA P-256 and Ed25519 signatures, AES-256, secrets management.",
+          "Electronic invoicing: Factur-X, EN 16931, PDF/A-3, e-reporting, Microsoft Entra ID and Graph.",
+          "Infrastructure and quality: Oracle Cloud, Docker, Traefik, Playwright and Postman tests, disaster recovery plans.",
+          "Retail hardware and traceability: ESC/POS, HID, EAN/GTIN, GS1 DataMatrix, food traceability."
         ] : [
-          "Conformité NF525 d’un logiciel métier vieux de 35 ans, avec toute sa complexité.",
-          "Développement d’Hélios Caisse : un encaissement multi-caisses et multi-magasins, entièrement centralisé.",
-          "Product ownership technique : encaissement, conformité fiscale et supervision."
+          "Mise en conformité NF525 d’un logiciel métier vieux de 35 ans, avec toute sa complexité, jusqu’à la préparation des audits et de la certification.",
+          "Développement d’Hélios Caisse : un encaissement multiplateforme, multi-caisses et multi-magasins, entièrement centralisé (React Native, TypeScript, Swift, Node.js).",
+          "Développement d’Hélios Pulse : la supervision de plusieurs sites et clients au même endroit, avec Grafana, Prometheus, Loki, Tempo et OpenTelemetry.",
+          "Produit : stratégie, feuille de route, architecture et pilotage du développement.",
+          "Données : Oracle 19c, PL/SQL, RMAN, SQLite, MariaDB, ETL et synchronisation.",
+          "Sécurité : durcissement OWASP ASVS, TLS, OAuth 2.0, RBAC, signatures ECDSA P-256 et Ed25519, AES-256, gestion des secrets.",
+          "Facturation électronique : Factur-X, EN 16931, PDF/A-3, e-reporting, Microsoft Entra ID et Graph.",
+          "Infrastructure et qualité : Oracle Cloud, Docker, Traefik, tests Playwright et Postman, plans de reprise d’activité.",
+          "Matériel et traçabilité : ESC/POS, HID, EAN/GTIN, GS1 DataMatrix, traçabilité alimentaire."
         ],
         tags: ["Lead", "Product", "POS", isEn ? "Fiscal compliance" : "Conformité fiscale"]
       },
       {
-        company: "MS Food", shape: "kiosk", year: 2026,
+        company: "MS Food (Foodeo)", shape: "kiosk", year: 2026,
         logo: null,
         link: null,
         role: isEn
@@ -112,14 +125,18 @@ const getExperiences = (lang) => {
           "Developed Planet Track Food for HACCP traceability, including temperature monitoring, checklists, history, reports and offline-capable local storage.",
           "Built FOODEO MR Configurator with Electron/Node.js to standardize restaurant menus, branding, product assets and configurations across POS, kiosks, KDS and websites.",
           "Developed MyLight’s Update for Android and Windows fleet management, device inventory, heartbeat monitoring and remote deployments using Firebase/Firestore and SHA-256 integrity verification.",
-          "Managed requirements, architecture, development, testing, releases, deployment, technical documentation and user training across multiple restaurant brands."
+          "Managed requirements, architecture, development, testing, releases, deployment, technical documentation and user training across multiple restaurant brands.",
+          "Offline-first architecture: local storage (Room/SQLite), delayed synchronization, multi-tenant versioned master data, and service continuity when the network drops.",
+          "Security and IoT: VLANs, RBAC, hardening, CVE analysis, Bluetooth sensors (BLE, Tuya) and ESC/POS printing."
         ] : [
           "Pilotage de bout en bout de la transformation numérique d’un écosystème de restauration multi-enseignes, avec plus de 40 fast-foods équipés en France.",
           "Conception et développement de l’écosystème FOODEO : POS et bornes Android, KDS Windows, commande web, backoffices, cartes digitales et tableaux de bord opérationnels.",
           "Développement de Planet Track Food pour la traçabilité HACCP : relevés de températures, checklists, historiques, rapports et fonctionnement local hors ligne.",
           "Développement de FOODEO MR Configurator sous Electron/Node.js pour standardiser menus, identité visuelle, photos produits et configurations entre POS, bornes, KDS et sites web.",
           "Développement de MyLight’s Update pour la gestion du parc Android/Windows, l’inventaire, le heartbeat et les déploiements à distance via Firebase/Firestore avec vérification SHA-256.",
-          "Gestion du recueil des besoins, de l’architecture, du développement, des tests, des releases, du déploiement, de la documentation technique et de la formation des utilisateurs."
+          "Gestion du recueil des besoins, de l’architecture, du développement, des tests, des releases, du déploiement, de la documentation technique et de la formation des utilisateurs.",
+          "Architecture hors ligne d’abord : stockage local (Room/SQLite), synchronisation différée, référentiel multi-tenant versionné et continuité de service en cas de coupure réseau.",
+          "Sécurité et IoT : VLAN, RBAC, durcissement, analyse de CVE, sondes Bluetooth (BLE, Tuya) et impression ESC/POS."
         ],
         tags: ["Digital Transformation", "Full-Stack", "Android", "Firebase", "HACCP", "Product"]
       },{
@@ -128,7 +145,7 @@ const getExperiences = (lang) => {
   link: "https://www.jdepannandgo.fr/", // Update if different
   role: isEn ? "Director of IT Operations & Lead Developer" : "Directeur des Opérations IT & Développeur Lead",
   period: isEn ? "Jan. 2026 — Apr. 2026" : "Janv. 2026 — Avr. 2026",
-  location: "Paris / Remote",
+  location: isEn ? "Paris (hybrid)" : "Paris (hybride)",
   bullets: isEn ? [
     "Developed 'MyAssist' (Flutter/Node.js): Dispatch platform with real-time SOS alerts and 'first-click-wins' logic.",
     "Cloud Architecture: Built a serverless backend on GCP (Cloud Run, Functions Gen2, Firestore) with Twilio & Mapbox.",
@@ -147,35 +164,39 @@ const getExperiences = (lang) => {
         company: "Fnac Darty", shape: "network", year: 2025,
         logo: "logos/fnacdarty.jpeg",
         link: "https://www.fnacdarty.com/",
-        role: isEn ? "Network Deployment Engineer" : "Ingénieur Déploiement Réseau",
+        role: isEn ? "Network & Systems Deployment Engineer" : "Ingénieur Déploiement Réseau & Systèmes",
         period: isEn ? "Aug. 2025 — Sept. 2025" : "Août 2025 — Sept. 2025",
-        location: "Rouen (On-site)",
+        location: isEn ? "Rouen (on site, freelance)" : "Rouen (sur site, indépendant)",
         bullets: isEn ? [
-            "Opening DARTY Rouen Docks 76: Cat6A cabling, Fluke cert.",
-            "Network Security: Minimal ACLs, VLAN segmentation, 802.1X."
+            "Opened the DARTY Rouen Docks 76 store: site survey, Cat6A cabling, 100% Fluke DSX certification and handover files.",
+            "Network security: deny-all by default, minimal ACLs, VLAN segmentation, 802.1X.",
+            "LAN and Wi-Fi: PoE switches, SFP+ trunks, about 10 access points, channel plan and coverage check.",
+            "Store equipment: network printers, payment terminals, sales and after-sales desks, tested end to end."
         ] : [
-            "Ouverture DARTY Rouen Docks 76 : câblage Cat6A, certif Fluke.",
-            "Sécurité réseau : ACL minimales, segmentation VLAN, 802.1X."
+            "Ouverture du magasin DARTY Rouen Docks 76 : pré-visite, câblage Cat6A, certification 100 % au Fluke DSX et dossiers de recette.",
+            "Sécurité réseau : tout interdit par défaut, ACL minimales, segmentation VLAN, 802.1X.",
+            "LAN et Wi-Fi : switches PoE, trunks SFP+, une dizaine de bornes, plan de canaux et validation de la couverture.",
+            "Équipements du magasin : imprimantes réseau, terminaux de paiement, postes de vente et de SAV, testés de bout en bout."
         ],
         tags: ["Network", "SysAdmin", "Security"]
       },
       {
-        company: "Ampère (Renault Group)", shape: "motor", year: 2025,
+        company: "Ampere (Renault Group)", shape: "motor", year: 2025,
         logo: "logos/ampere-renault.png",
         link: "https://www.ampere.cars/",
         role: isEn ? "Apprentice Data Engineer & Full-Stack" : "Apprenti ingénieur Data & Full-Stack",
-        period: "Sept. 2023 — 2025",
-        location: "Cléon (Hybrid)",
+        period: isEn ? "Sept. 2023 — June 2025" : "Sept. 2023 — Juin 2025",
+        location: isEn ? "Cléon (hybrid)" : "Cléon (hybride)",
         bullets: isEn ? [
-            "Data analysis & process optimization on EV motor lines.",
-            "Real-time KPI Dashboards: +37% speed, -80% errors.",
-            "Excel to Web App migration (Node.js, PHP, MySQL).",
-            "Industrial Cybersec: CVE remediation, ESD alerts (Python)."
+            "Real-time KPI dashboards (BigQuery, Looker, Spotfire): restocking 37% faster, 80% fewer errors, about 15 hours saved per week and per team, over €130K saved per year.",
+            "Rotor defect analysis on electric motor lines (PLC, OPC UA, dielectric tests): equipment availability up from 54% to 92%.",
+            "Moved workshop stock from Excel and AppSheet to a secure web WMS with SSO and roles (Node.js, PHP, MySQL, Vue.js).",
+            "Industrial security: critical vulnerability found and fixed, and automated ESD alerts (Python, Selenium) that led to ESD compliance in December 2024."
         ] : [
-            "Pilotage de l’analyse de données et optimisation des processus.",
-            "Dashboards KPI temps réel : +37% de rapidité, -80% d’erreurs.",
-            "Refonte Excel → plateforme web WMS sécurisée.",
-            "Cybersécurité industrielle : remédiation CVEs, alertes ESD."
+            "Tableaux de bord en temps réel (BigQuery, Looker, Spotfire) : réapprovisionnement 37 % plus rapide, 80 % d’erreurs en moins, environ 15 heures gagnées par semaine et par équipe, plus de 130 k€ économisés par an.",
+            "Analyse des défauts rotor sur les lignes de moteurs électriques (automates, OPC UA, tests diélectriques) : disponibilité des équipements passée de 54 % à 92 %.",
+            "Passage des stocks d’ateliers d’Excel et AppSheet à une plateforme web WMS sécurisée, avec SSO et rôles (Node.js, PHP, MySQL, Vue.js).",
+            "Cybersécurité industrielle : vulnérabilité critique trouvée et corrigée, alertes ESD automatisées (Python, Selenium) ayant mené à la conformité ESD en décembre 2024."
         ],
         tags: ["Data", "Industrie 4.0", "Full-Stack", "Cyber"]
       },
@@ -184,8 +205,8 @@ const getExperiences = (lang) => {
         logo: "logos/8thsensegrp.png",
         link: "https://8thsensegroup.ca/",
         role: isEn ? "Sales Representative (Commodities)" : "Sales Representative — Commerce",
-        period: "Nov. 2022 — Fév. 2024",
-        location: "Toronto (Remote)",
+        period: isEn ? "Nov. 2022 — Feb. 2024" : "Nov. 2022 — Févr. 2024",
+        location: isEn ? "Canada (remote)" : "Canada (à distance)",
         bullets: isEn ? [
             "International trade negotiations, NCNDA, Letters of Credit.",
             "Due diligence (KYC/AML) and risk mitigation."
@@ -200,13 +221,13 @@ const getExperiences = (lang) => {
         logo: "logos/im-discounts.svg",
         link: "https://www.im-discounts-normandie.fr/",
         role: isEn ? "IT Logistics Project Engineer" : "Ingénieur Projet Logistique-IT",
-        period: "Juil. 2023 — Nov. 2023",
+        period: isEn ? "July 2023 — Nov. 2023" : "Juil. 2023 — Nov. 2023",
         location: "Canteleu",
         bullets: isEn ? [
-            "Developed 'Stock Pro' (SaaS CRM/WMS/ERP) for agri-food.",
+            "Developed 'Stock Pro', a SaaS CRM, WMS and ERP for food wholesalers: products, stock, suppliers, customers, deliveries, invoicing, taxes and staff.",
             "+32% operational efficiency via automation."
         ] : [
-            "Développement de ‘Stock Pro’ (SaaS CRM/WMS/ERP).",
+            "Développement de Stock Pro, un SaaS CRM, WMS et ERP pour grossistes alimentaires : produits, stocks, fournisseurs, clients, livraisons, facturation, taxes et personnel.",
             "+32% d’efficacité opérationnelle."
         ],
         tags: ["SaaS", "WMS", "ERP"]
@@ -216,7 +237,7 @@ const getExperiences = (lang) => {
         logo: "logos/planetofmorocco.png",
         link: "https://planetofmorocco.com",
         role: isEn ? "Web Marketing Manager / Dev" : "Web Marketing Manager / Dev Web",
-        period: "2021 — 2022",
+        period: isEn ? "Dec. 2021 — June 2022 (internship)" : "Déc. 2021 — Juin 2022 (stage)",
         location: "Fès, Maroc",
         bullets: isEn ? ["WordPress showcase site, Instagram funnel automation."] : ["Site vitrine WordPress, automatisation funnel Instagram."],
         tags: ["Web", "Marketing"]
@@ -226,7 +247,7 @@ const getExperiences = (lang) => {
         logo: "logos/amadetergent.jpg",
         link: "https://enosis.ma/histoire/",
         role: isEn ? "Junior Quality Engineer" : "Ingénieur Qualité Junior",
-        period: "2021",
+        period: isEn ? "July — Sept. 2021 (internship)" : "Juil. — Sept. 2021 (stage)",
         location: "El Jadida",
         bullets: isEn ? ["Production line supervision, PLC Siemens PCS7."] : ["Supervision ligne poudre, PLC Siemens PCS7."],
         tags: ["Qualité", "PLC", "Industrie"]
@@ -267,50 +288,6 @@ const getOpenSource = (lang) => {
   ];
 };
 
-// FULL CERTIFICATIONS LIST PRESERVED
-const certifications = [
-  { title: "ISO/IEC 27001 Information Security Associate™", org: "SkillFront", date: "2025", domain: "Sécurité" },
-  { title: "ISO 9001:2015 — Quality Management System (QMS)", org: "Alison", date: "2024", domain: "Qualité" },
-  { title: "ISO 31000:2018 — Enterprise Risk Management", org: "Alison", date: "2024", domain: "Gestion des risques" },
-  { title: "Les principes RGPD de la protection des données", org: "CNIL", date: "2023", domain: "Conformité" },
-  { title: "Privacy Impact Assessment (PIA — dev‑oriented)", org: "OAIC (Australie)", date: "2023", domain: "Conformité" },
-  { title: "Défense : La protection du secret", org: "DRSD", date: "2023", domain: "Sécurité" },
-  { title: "ANSSI SecNum (Sécurité Numérique)", org: "ANSSI", date: "2023", domain: "Sécurité" },
-  { title: "Cybercrime and Electronic Evidence", org: "Conseil de l’Europe", date: "2024", domain: "Droit & Cyber" },
-  { title: "AI Masterclass", org: "Renault Group", date: "2024", domain: "Data & AI" },
-  { title: "Introduction to Large Language Models", org: "Google Cloud Skills Boost", date: "2024", domain: "Data & AI" },
-  { title: "ChatGPT for Data Analytics", org: "Luke Barousse", date: "2023", domain: "Data & AI" },
-  { title: "Introduction to SQL", org: "DataCamp", date: "—", domain: "Data & AI" },
-  { title: "Data Literacy", org: "DataCamp", date: "2024", domain: "Data & AI" },
-  { title: "Building No‑Code Apps with AppSheet: Foundations", org: "Google Cloud Skills Boost", date: "2024", domain: "No‑Code" },
-  { title: "Introduction to ISO/SAE 21434 — Road Vehicles Cybersecurity", org: "Ampère", date: "2024", domain: "Automobile" },
-  { title: "Protégez vos systèmes numériques connectés", org: "Groupe INSA", date: "2024", domain: "Sécurité" },
-  { title: "Smart Cities — Solving Urban Problems Using Technology", org: "LinkedIn", date: "2024", domain: "Ville & Systèmes" },
-  { title: "Project Management Foundations", org: "PMI", date: "2023", domain: "Management" },
-  { title: "Guide to Advanced Lean Manufacturing Using Innovation and AI", org: "Alison", date: "2024", domain: "Lean" },
-  { title: "Mediation and Conflict Resolution", org: "ESSEC", date: "2023", domain: "Management" },
-  { title: "Anti‑Trust Laws", org: "Renault Group", date: "2023", domain: "Droit" },
-  { title: "Données et Gouvernance Urbaine", org: "Sciences Po", date: "2024", domain: "Gouvernance" },
-  { title: "Human Rights in the Armed Forces", org: "Conseil de l’Europe", date: "2023", domain: "Droit" },
-  { title: "Open‑Source Intelligence (OSINT)", org: "Basel Institute on Governance", date: "2022", domain: "OSINT" },
-  { title: "Visualizing Cases and Flows of Money", org: "Basel Institute on Governance", date: "2022", domain: "OSINT" },
-  { title: "Source and Application of Funds Analysis", org: "Basel Institute on Governance", date: "2022", domain: "OSINT" },
-  { title: "Operational Analysis of Suspicious Transaction Reports", org: "Basel Institute on Governance", date: "2022", domain: "AML/CFT" },
-  { title: "Anti‑Money Laundering & Counter Financing of Terrorism (AML/CFT)", org: "Egmont Group", date: "2023", domain: "AML/CFT" },
-  { title: "International Cooperation and Mutual Legal Assistance", org: "Basel Institute on Governance", date: "2022", domain: "Droit" },
-  { title: "Introduction to Networking", org: "Hack The Box", date: "2023", domain: "Réseau" },
-  { title: "Introduction to International Trade & eBusiness", org: "eBSI Export Academy", date: "2023", domain: "Commerce" },
-  { title: "Introduction to International Trade", org: "eBSI Export Academy", date: "2023", domain: "Commerce" },
-  { title: "International Model United Nations", org: "United Nations", date: "2024", domain: "Diplomatie" },
-  { title: "Agir pour contribuer à la sécurité numérique", org: "Cybermalveillance.gouv.fr", date: "2024", domain: "Sécurité" },
-  { title: "Vigipirate : Faire face ensemble à la menace terroriste", org: "SGDSN", date: "2024", domain: "Sécurité" },
-  { title: "Comprendre la Propriété Intellectuelle (PI)", org: "INPI France", date: "2023", domain: "Droit" },
-  { title: "TOEFL (score certifiant)", org: "ETS", date: "2019", domain: "Langues" },
-  { title: "DALF C1 (Diplôme de français avancé)", org: "France Éducation international", date: "2018", domain: "Langues" },
-  { title: "Certificat de dactylographie", org: "Ratatype", date: "—", domain: "Divers" },
-  { title: "Honor award in Music Theory", org: "MJCC Maroc", date: "2016", domain: "Divers" },
-];
-
 const education = [
   { school: "INSA Rouen Normandie", degree: "Ingénieur — Performance Numérique Industrielle", period: "2023 — 2026", logo: "logos/insarouen.jpg" },
   { school: "INSA Euro-Méditerranée", degree: "Diplôme d’Ingénieur — Informatique", period: "2019 — 2022", logo: "logos/INSA_Euro-Mediterranee_Fes.png" },
@@ -318,19 +295,25 @@ const education = [
 ];
 
 const skills = {
-  "Data & Analytics": [ "Excel avancé", "SQL (MySQL/PSQL)", "BigQuery", "GCP", "Looker", "Spotfire", "Power BI", "AppSheet", "IBM SPSS", "SAP (S/4HANA, BTP)" ],
+  "Développement": [ "Rust", "TypeScript", "JavaScript", "Python", "Kotlin (Jetpack Compose)", "Swift", "React Native", "React", "Vue.js", "Node.js", "Electron", "Flutter", "PHP", "Java", "C", "REST, OpenAPI", "HTML", "CSS", "Matlab/Scilab", "UML", "LaTeX", "Git" ],
+  "Encaissement & conformité fiscale": [ "NF525", "ISCA", "JET", "Factur-X", "EN 16931", "PDF/A-3", "e-reporting", "ESC/POS", "EAN/GTIN", "GS1 DataMatrix", "HACCP" ],
+  "Bases de données": [ "Oracle 19c", "PL/SQL", "RMAN", "MySQL", "PostgreSQL", "MariaDB", "SQLite", "Firestore", "MongoDB", "ETL" ],
+  "Cloud & DevOps": [ "Google Cloud", "Oracle Cloud (OCI)", "Firebase", "Docker", "Apple Container", "Traefik", "Oracle Linux", "ESXi", "CI/CD", "Playwright", "Postman", "PCA/PRA" ],
+  "Observabilité": [ "Grafana", "Prometheus", "Loki", "Tempo", "OpenTelemetry", "Grafana Alloy", "Alertmanager", "SLI/SLO" ],
   "Moteurs de recherche & SIEM": [ "Quickwit", "Tantivy", "Elasticsearch", "SIEM", "ripgrep", "OSINT" ],
-  "Développement": [ "Rust", "Kotlin", "Swift", "Python", "Node.js", "PHP", "Vue.js", "JavaScript", "TypeScript", "HTML", "CSS", "C", "Java", "Matlab/Scilab", "UML", "Git", "Firebase", "LaTeX" ],
-  "IoT & Industrie 4.0": [ "Node‑RED", "OPC UA", "Arduino", "Capteurs Keyence", "Automatisation", "PLC (Siemens/Schneider)", "Step7, WinCC", "Grafana" ],
-  "Automatisation": [ "n8n", "Zapier", "Workflows", "AppSheet" ],
-  "IA & Chatbots": [ "LlamaIndex", "IA prompting", "VAPI", "Twilio", "ElevenLabs", "Agents conversationnels" ],
+  "Cybersécurité": [ "OWASP ASVS", "ISO/IEC 27001", "EBIOS RM", "NIS2", "RGPD", "SOC 2", "OAuth 2.0", "RBAC", "SHA-256, ECDSA, Ed25519, AES-256", "EDR", "GNU/Linux Hardening", "Windows Hardening", "Kali Suite", "Wireshark", "CloudFlare Firewall", "Pentest : résilience DDoS, couches 3 à 7" ],
+  "Réseaux": [ "VLAN", "802.1X", "RADIUS", "Fortinet FortiGate", "Cisco Meraki", "Wi-Fi entreprise", "Tailscale", "Câblage Cat6A", "Fluke DSX" ],
+  "IA & Chatbots": [ "LLM locaux", "RAG", "LlamaIndex", "Agents conversationnels", "IA prompting", "VAPI", "Twilio", "ElevenLabs" ],
+  "Data & Analytics": [ "BigQuery", "Looker", "Spotfire", "Power BI", "AppSheet", "Excel avancé", "IBM SPSS", "SAP (S/4HANA, BTP)" ],
+  "IoT & Industrie 4.0": [ "Node‑RED", "OPC UA", "Arduino", "BLE", "Tuya", "Capteurs Keyence", "PLC (Siemens/Schneider)", "Step7, WinCC" ],
+  "Automatisation": [ "n8n", "Zapier", "Selenium", "Workflows" ],
   "UX & Design": [ "Figma", "Adobe Illustrator", "Adobe Premiere Pro", "WordPress", "Shopify", "Blender", "MapBox GL" ],
-  "Cybersécurité": [ "ISO/IEC 27001", "RGPD", "SOC 2", "Wireshark", "GNU/Linux Hardening", "Windows Hardening", "Kali Suite", "CloudFlare Firewall", "Pentest : résilience DDoS, couches 3 à 7" ],
-  "Gestion de projet": [ "Six Sigma", "Lean", "Agile/Scrum", "PMP", "DMAIC", "AMDEC", "5S", "Kaizen", "ISO 9001" ],
+  "Gestion de projet": [ "Agile/Scrum", "Six Sigma", "Lean", "PMP", "DMAIC", "AMDEC", "5S", "Kaizen", "ISO 9001" ],
   "Soft skills": [ "Leadership", "Communication", "Médiation", "Gestion du temps", "Adaptabilité", "Pédagogie" ]
 };
 
 const SKILLS_EN = {
+  "Encaissement & conformité fiscale": "Point of sale & fiscal compliance", "Bases de données": "Databases", "Observabilité": "Observability", "Réseaux": "Networks", "Wi-Fi entreprise": "Enterprise Wi-Fi", "Câblage Cat6A": "Cat6A cabling", "LLM locaux": "Local LLMs", "PCA/PRA": "Disaster recovery",
   "Moteurs de recherche & SIEM": "Search engines & SIEM", "Développement": "Development", "IoT & Industrie 4.0": "IoT & Industry 4.0", "Automatisation": "Automation", "IA & Chatbots": "AI & chatbots", "Cybersécurité": "Cybersecurity", "Gestion de projet": "Project management",
   "Excel avancé": "Advanced Excel", "Capteurs Keyence": "Keyence sensors", "IA prompting": "AI prompting", "Agents conversationnels": "Conversational agents", "RGPD": "GDPR", "Pentest : résilience DDoS, couches 3 à 7": "Pentesting: DDoS resilience, layers 3 to 7", "AMDEC": "FMEA", "Médiation": "Mediation", "Gestion du temps": "Time management", "Adaptabilité": "Adaptability", "Pédagogie": "Teaching"
 };
@@ -440,7 +423,6 @@ export default function App() {
   const [zoom, setZoom] = useState(1);
   
   const [searchTerm, setSearchTerm] = useState("");
-  const [domain, setDomain] = useState("Tous");
 
   const t = TRANSLATIONS[lang];
   const profileData = getProfile(lang);
@@ -498,11 +480,6 @@ export default function App() {
     } catch (e) { alert("Connexion annulée.") }
   };
 
-  const filteredCerts = useMemo(() => {
-    return certifications.filter((c) => (domain === "Tous" ? true : c.domain === domain))
-      .filter((c) => searchTerm.trim() ? (c.title + c.org).toLowerCase().includes(searchTerm.toLowerCase()) : true);
-  }, [searchTerm, domain]);
-  const domains = ["Tous", ...Array.from(new Set(certifications.map((c) => c.domain)))];
 
   return (
     <div className="min-h-screen w-full bg-ink text-text font-sans antialiased selection:bg-[#81D8D0] selection:text-black overflow-x-clip">
@@ -552,7 +529,8 @@ export default function App() {
         <Skills title={t.stack} groups={lang === 'fr' ? skills : translateSkills(skills)} />
         <Experience title={t.experience} more={t.more} items={experiencesData} />
         <Projects title={t.selectedWork} loading={loadingProjects} waiting={t.waiting} items={projects} openLightbox={openLightbox} />
-        <Education title={t.education} certTitle={t.certifications} all={t.all} showAll={t.showAll} showLess={t.showLess} schools={education} certs={filteredCerts} domains={domains} domain={domain} setDomain={setDomain} />
+        <Education title={t.education} schools={education} />
+        <Certifications title={t.certifications} more={t.moreCerts} less={t.less} valid={t.validUntil} lang={lang} groups={CERTIFICATIONS} />
         <Contact title={t.contactTitle} text={t.contactDesc} profile={profileData} lang={lang} onAdmin={handleAdminClick} />
       </main>
 

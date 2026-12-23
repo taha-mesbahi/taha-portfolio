@@ -51,7 +51,7 @@ export function Skills({ title, groups }) {
 
 // ---------- Parcours : l'objet du métier et l'année changent quand un poste passe au centre ----------
 
-function JobShape({ names, active }) {
+function ShapeStage({ names, active }) {
   const canvas = useRef(null), wanted = useRef(active);
   const reduced = useReducedMotion();
   wanted.current = active;
@@ -75,11 +75,41 @@ function JobShape({ names, active }) {
   return <canvas ref={canvas} aria-hidden="true" className="block w-full h-[min(46vh,460px)]" />;
 }
 
-function RollingYear({ year }) {
+/** Sur téléphone, l'objet se monte au fil du défilement, au-dessus de son sujet. */
+function ShapeReveal({ name }) {
+  const canvas = useRef(null);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    let stop, alive = true, pair;
+    loadShapes().then((data) => {
+      if (!alive) return;
+      stop = runScene(canvas.current, (w, h) => { pair = layOut(data, ['cloud', name], w, h, 0, 0.96); }, (ctx, w, h, time) => {
+        const top = canvas.current.getBoundingClientRect().top, vh = window.innerHeight;
+        draw(ctx, w, h, pair[0], pair[1], reduced ? 1 : Math.max(0, Math.min(1, (vh * 0.92 - top) / (vh * 0.46))), time, reduced);
+      });
+    });
+    return () => { alive = false; stop?.(); };
+  }, [reduced, name]);
+  return <canvas ref={canvas} aria-hidden="true" className="lg:hidden print:hidden block w-full h-56 mb-6" />;
+}
+
+/** Rang de l'élément [data-rank] qui croise le milieu de l'écran. */
+function useActive(count) {
+  const [active, setActive] = useState(0);
+  const list = useRef(null);
+  useEffect(() => {
+    const seen = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) setActive(Number(e.target.dataset.rank)); }), { rootMargin: '-45% 0px -55% 0px' });
+    list.current.querySelectorAll('[data-rank]').forEach((el) => seen.observe(el));
+    return () => seen.disconnect();
+  }, [count]);
+  return [active, list];
+}
+
+function RollingNumber({ value }) {
   return (
     <div aria-hidden="true" className="flex h-[1em] overflow-hidden text-[5.5rem] xl:text-[6.5rem] leading-none font-semibold tracking-tighter tabular-nums text-signal">
-      {String(year).split('').map((d, i) => (
-        <span key={i} className="flex flex-col transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none" style={{ transform: `translateY(-${d}em)` }}>
+      {String(value).split('').map((d, i, all) => (
+        <span key={all.length - i} className="flex flex-col transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none" style={{ transform: `translateY(-${d}em)` }}>
           {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <span key={n} className="h-[1em]">{n}</span>)}
         </span>
       ))}
@@ -94,30 +124,23 @@ const Logo = ({ name, logo }) => {
 };
 
 export function Experience({ title, more, items }) {
-  const [active, setActive] = useState(0);
-  const list = useRef(null);
-  useEffect(() => {
-    // Le poste actif est celui qui croise le milieu de l'écran
-    const seen = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) setActive(Number(e.target.dataset.job)); }), { rootMargin: '-45% 0px -55% 0px' });
-    list.current.querySelectorAll('[data-job]').forEach((el) => seen.observe(el));
-    return () => seen.disconnect();
-  }, [items.length]);
-
+  const [active, list] = useActive(items.length);
   return (
     <section id="experience" className="py-20 md:py-28 scroll-mt-4">
       <Heading>{title}</Heading>
       <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div className="hidden lg:block">
           <div className="sticky top-[max(5.5rem,calc(50vh-21rem))]">
-            <JobShape names={items.map((j) => j.shape)} active={active} />
-            <div className="mt-6"><RollingYear year={items[active].year} /></div>
+            <ShapeStage names={items.map((j) => j.shape)} active={active} />
+            <div className="mt-6"><RollingNumber value={items[active].year} /></div>
             <p className="mt-3 text-xl text-text">{items[active].company}</p>
             <p className="text-muted">{items[active].period}</p>
           </div>
         </div>
         <ol ref={list} className="border-t border-line">
           {items.map((job, i) => (
-            <li key={job.company} data-job={i} className={`border-b border-line py-8 md:py-12 transition-opacity duration-500 motion-reduce:transition-none ${i === active ? '' : 'lg:opacity-45 lg:hover:opacity-100 lg:focus-within:opacity-100'}`}>
+            <li key={job.company} data-rank={i} className={`border-b border-line py-8 md:py-12 transition-opacity duration-500 motion-reduce:transition-none ${i === active ? '' : 'lg:opacity-45 lg:hover:opacity-100 lg:focus-within:opacity-100'}`}>
+              <ShapeReveal name={job.shape} />
               <div className="flex items-start gap-4">
                 <Logo name={job.company} logo={job.logo} />
                 <div>
@@ -179,11 +202,9 @@ export function Projects({ title, loading, waiting, items, openLightbox }) {
   );
 }
 
-// ---------- Formation et certifications ----------
+// ---------- Formation, puis certifications par domaine ----------
 
-export function Education({ title, certTitle, all, showAll, showLess, schools, certs, domains, domain, setDomain }) {
-  const [open, setOpen] = useState(false);
-  const shown = open ? certs : certs.slice(0, 8);
+export function Education({ title, schools }) {
   return (
     <section id="education" className="py-20 md:py-28 scroll-mt-4">
       <Heading>{title}</Heading>
@@ -198,21 +219,48 @@ export function Education({ title, certTitle, all, showAll, showLess, schools, c
           </li>
         ))}
       </ul>
-      <div className="mt-20 mb-6 flex flex-wrap items-end justify-between gap-4">
-        <h3 className="text-2xl md:text-3xl font-semibold tracking-tight text-text">{certTitle}</h3>
-        <select aria-label={certTitle} value={domain} onChange={(e) => setDomain(e.target.value)} className="min-h-[44px] rounded-lg border border-line bg-panel px-3 text-base text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal">
-          {domains.map((d) => <option key={d} value={d}>{d === 'Tous' ? all : d}</option>)}
-        </select>
+    </section>
+  );
+}
+
+function Certificate({ item: [name, org, year, until], valid }) {
+  return (
+    <li className="flex items-baseline justify-between gap-6 border-b border-line/60 py-3 last:border-0">
+      <span><span className="block text-base md:text-lg leading-snug text-text">{name}</span><span className="block text-base text-muted">{[org, until && valid(until)].filter(Boolean).join(', ')}</span></span>
+      {year && <span className="text-base text-muted tabular-nums">{year}</span>}
+    </li>
+  );
+}
+
+export function Certifications({ title, more, less, valid, lang, groups }) {
+  const [active, list] = useActive(groups.length);
+  return (
+    <section id="certifications" className="py-20 md:py-28 scroll-mt-4">
+      <Heading>{title(groups.reduce((n, g) => n + g.items.length, 0))}</Heading>
+      <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div className="hidden lg:block">
+          <div className="sticky top-[max(5.5rem,calc(50vh-20rem))]">
+            <ShapeStage names={groups.map((g) => g.shape)} active={active} />
+            <div className="mt-6"><RollingNumber value={groups[active].items.length} /></div>
+            <p className="mt-3 text-xl text-text">{groups[active][lang]}</p>
+          </div>
+        </div>
+        <ol ref={list} className="border-t border-line">
+          {groups.map((g, i) => (
+            <li key={g.shape} data-rank={i} className={`border-b border-line py-8 md:py-12 transition-opacity duration-500 motion-reduce:transition-none ${i === active ? '' : 'lg:opacity-45 lg:hover:opacity-100 lg:focus-within:opacity-100'}`}>
+              <ShapeReveal name={g.shape} />
+              <h3 className="mb-3 text-2xl md:text-3xl font-semibold tracking-tight text-text">{g[lang]}</h3>
+              <ul>{g.items.slice(0, 5).map((c) => <Certificate key={c[0]} item={c} valid={valid} />)}</ul>
+              {g.items.length > 5 && (
+                <details className="group mt-3">
+                  <summary className={`cursor-pointer list-none [&::-webkit-details-marker]:hidden w-fit py-2.5 text-base text-signal ${link}`}><span className="group-open:hidden">{more(g.items.length - 5)}</span><span className="hidden group-open:inline">{less}</span></summary>
+                  <ul>{g.items.slice(5).map((c) => <Certificate key={c[0]} item={c} valid={valid} />)}</ul>
+                </details>
+              )}
+            </li>
+          ))}
+        </ol>
       </div>
-      <ul className="grid md:grid-cols-2 gap-x-12 border-t border-line">
-        {shown.map((c) => (
-          <li key={c.title + c.org} className="border-b border-line py-4">
-            <p className="text-base text-text">{c.title}</p>
-            <p className="text-sm text-muted">{c.org}{/\d/.test(c.date) ? `, ${c.date}` : ''}</p>
-          </li>
-        ))}
-      </ul>
-      {certs.length > 8 && <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={`mt-6 text-base text-signal ${link}`}>{open ? showLess : showAll(certs.length)}</button>}
     </section>
   );
 }

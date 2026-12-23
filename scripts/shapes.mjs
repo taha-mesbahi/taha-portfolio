@@ -14,8 +14,6 @@ const C = Math.cos(Math.PI / 6), TAU = Math.PI * 2;
 const EDGE = 0, ETCH = 1, ACCENT = 2;
 const project = ([x, y, z]) => [(x - y) * C, (x + y) / 2 - z];
 const depthOf = ([x, y, z]) => x + y + z;
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const on = { x: (a) => ([u, v]) => [a, u, v], y: (a) => ([u, v]) => [u, a, v], z: (a) => ([u, v]) => [u, v, a] };
 
 const circle = (cu, cv, r, n = 40) => Array.from({ length: n }, (_, i) => [cu + r * Math.cos((i / n) * TAU), cv + r * Math.sin((i / n) * TAU)]);
@@ -38,13 +36,10 @@ class Scene {
     const A = pts.map(on[axis](a)), B = pts.map(on[axis](b)), n = pts.length;
     const HA = hole?.map(on[axis](a)), HB = hole?.map(on[axis](b));
     this.face(A, ...(HA ? [HA] : [])).face(B, ...(HB ? [HB] : []));
-    let mid = [0, 0, 0]; for (const p of [...A, ...B]) mid = mid.map((m, i) => m + p[i] / (2 * n));
-    const side = [];
+    const area = pts.reduce((t, p, i) => { const q = pts[(i + 1) % n]; return t + p[0] * q[1] - q[0] * p[1]; }, 0), side = [];
     for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n, q = [A[i], A[j], B[j], B[i]]; this.face(q);
-      let nrm = cross(sub(A[j], A[i]), sub(B[i], A[i])); const c = q.reduce((s, p) => s.map((v, k) => v + p[k] / 4), [0, 0, 0]);
-      const d = sub(c, mid); if (nrm[0] * d[0] + nrm[1] * d[1] + nrm[2] * d[2] < 0) nrm = nrm.map((v) => -v);
-      side.push(nrm[0] + nrm[1] + nrm[2] > 0);
+      const j = (i + 1) % n; this.face([A[i], A[j], B[j], B[i]]);
+      side.push((pts[j][1] - pts[i][1] - (pts[j][0] - pts[i][0])) * area > 0);
     }
     for (let i = 0; i < n; i++) if (!smooth || side[i] !== side[(i + n - 1) % n]) this.line([A[i], B[i]], cls);
     this.loop(A, cls).loop(B, cls);
@@ -323,6 +318,91 @@ const objects = {
       const label = [-12, 0, 12, 24, 36, 48, 60, 72, 84, 96].map((a) => ((a + 3) * Math.PI) / 180);
       for (const z of [66, 86]) s.line(label.map((a) => [x + 17.4 * Math.cos(a), 48 + 17.4 * Math.sin(a), z]), ETCH);
     });
+    return s;
+  },
+
+  /** Cadenas : sécurité. */
+  lock() {
+    const s = new Scene(), cx = 80;
+    const arc = (r, from, to, n) => Array.from({ length: n + 1 }, (_, i) => { const t = from + ((to - from) * i) / n; return [cx + r * Math.cos(t), 150 + r * Math.sin(t)]; });
+    s.prism([[cx + 52, 104], ...arc(52, 0, Math.PI, 30), [cx - 52, 104], [cx - 34, 104], ...arc(34, Math.PI, 0, 26), [cx + 34, 104]], 'y', 24, 42, { smooth: true });
+    s.prism(rrect(0, 0, 160, 112, 14), 'y', 0, 66, { smooth: true });
+    const f = on.y(66.3);
+    s.loop(rrect(10, 10, 140, 92, 9).map(f), ETCH);
+    s.loop(circle(cx, 64, 15, 30).map(f), ACCENT).loop([[cx - 6, 51], [cx - 9, 27], [cx + 9, 27], [cx + 6, 51]].map(f), ACCENT);
+    for (const [u, v] of [[20, 20], [140, 20], [20, 92], [140, 92]]) s.loop(circle(u, v, 3, 10).map(f), ETCH);
+    for (let i = 0; i < 6; i++) s.line([[160.3, 14 + i * 7.6, 22], [160.3, 14 + i * 7.6, 90]], ETCH);
+    return s;
+  },
+
+  /** Base de données : trois disques et leurs échanges. */
+  database() {
+    const s = new Scene(), cx = 90, cy = 90;
+    [0, 50, 100].forEach((z, k) => {
+      s.revolve(cx, cy, [[70, z, 1], [70, z + 38, 1], [0, z + 38]]);
+      const band = (a, b, h) => Array.from({ length: 25 }, (_, i) => { const t = ((a + ((b - a) * i) / 24) * Math.PI) / 180; return [cx + 70.4 * Math.cos(t), cy + 70.4 * Math.sin(t), z + h]; });
+      s.line(band(-32, 122, 12), ETCH).line(band(-32, 122, 26), ETCH);
+      for (const a of [8, 16, 24]) { const t = (a * Math.PI) / 180, c = cx + 70.4 * Math.cos(t), d = cy + 70.4 * Math.sin(t); s.line([[c, d, z + 16], [c, d, z + 22]], k === 1 ? ACCENT : EDGE); }
+    });
+    s.loop(circle(cx, cy, 52, 44).map(on.z(138.3)), ETCH).loop(circle(cx, cy, 30, 30).map(on.z(138.3)), ETCH);
+    s.loop(circle(cx, cy, 70.4, 60).map(on.z(88.2)), ACCENT);
+    [[206, 60, 0], [206, 128, 0]].forEach(([x, y, z], i) => { s.box(x, y, z, 34, 34, 34, i ? ACCENT : EDGE); s.line([[x, y + 17, 17], [cx + 71, y + 17, 17]], i ? ACCENT : ETCH); });
+    return s;
+  },
+
+  /** Balance : droit et conformité. */
+  scales() {
+    const s = new Scene(), cx = 120, cy = 50;
+    s.revolve(cx, cy, [[42, 0, 1], [42, 8, 1], [30, 12, 1], [30, 18, 1], [7, 26], [5, 34], [5, 176], [9, 180], [9, 190], [0, 194]]);
+    const y = cy - 4, tilt = (x) => 184 + (x - cx) * 0.09;
+    s.prism([[8, tilt(8) - 3], [232, tilt(232) - 3], [232, tilt(232) + 3], [8, tilt(8) + 3]], 'y', y, y + 8);
+    s.cyl('y', cx, 184, 9, y - 3, y + 14, ACCENT, 24);
+    for (const [x, hot] of [[14, false], [226, true]]) {
+      const top = tilt(x) - 3, z = top - 92, cls = hot ? ACCENT : EDGE;
+      s.revolve(x, cy, [[8, z - 12, 1], [24, z - 8], [34, z, 1]], cls);
+      for (const a of [25, 145, 265]) { const t = (a * Math.PI) / 180; s.line([[x, cy, top], [x + 34 * Math.cos(t), cy + 34 * Math.sin(t), z]], ETCH); }
+    }
+    s.box(4, cy - 9, tilt(14) - 94, 20, 18, 16);
+    return s;
+  },
+
+  /** Pièces et graphe des flux : enquête financière. */
+  coins() {
+    const s = new Scene();
+    [[36, 116, 4], [96, 74, 7], [156, 32, 10]].forEach(([x, y, n], k) => {
+      const H = 13.5, shift = (i) => ((i * 7) % 5) - 2;
+      for (let i = 0; i < n; i++) s.revolve(x + shift(i), y - shift(i), [[32, i * H, i === 0 || shift(i) !== shift(i - 1)], [32, i * H + H, 1], [0, i * H + H]], k === 2 && i === n - 1 ? ACCENT : EDGE);
+      const top = on.z(n * H + 0.3), cx = x + shift(n - 1), cy = y - shift(n - 1);
+      s.loop(circle(cx, cy, 24, 34).map(top), k === 2 ? ACCENT : ETCH).loop(rrect(cx - 7, cy - 7, 14, 14, 3, 3).map(top), k === 2 ? ACCENT : ETCH);
+    });
+    s.slab(-12, -14, -8, 220, 178, 8, 12);
+    return s;
+  },
+
+  /** Engrenages : qualité et gestion de projet. */
+  gears() {
+    const s = new Scene();
+    const gear = (cx, cy, r, teeth, phase) => Array.from({ length: teeth }, (_, i) => [[-0.27, r - 9], [-0.17, r + 5], [0.17, r + 5], [0.27, r - 9]].map(([d, q]) => { const t = ((i + d) / teeth) * TAU + phase; return [cx + q * Math.cos(t), cy + q * Math.sin(t)]; })).flat();
+    s.slab(-14, -14, 0, 262, 190, 8, 14);
+    const put = (cx, cy, r, teeth, phase, h, hole, cls) => {
+      s.prism(gear(cx, cy, r, teeth, phase), 'z', 8, 8 + h, { cls, hole: circle(cx, cy, hole, 30) });
+      s.loop(circle(cx, cy, r - 17, 50).map(on.z(8.3 + h)), ETCH).cyl('z', cx, cy, hole - 5, 8, 8 + h + 16, cls, 28);
+      for (let i = 0; i < 6; i++) { const t = (i / 6) * TAU; if (r > 60) s.loop(circle(cx + (r * 0.55) * Math.cos(t), cy + (r * 0.55) * Math.sin(t), 9, 18).map(on.z(8.3 + h)), ETCH); }
+    };
+    put(76, 86, 72, 18, 0, 24, 17, EDGE); put(184, 54, 40, 10, 0.02, 24, 13, ACCENT);
+    return s;
+  },
+
+  /** Globe : langues et commerce international. */
+  globe() {
+    const s = new Scene(), c = [90, 90, 128], R = 78;
+    s.revolve(90, 90, [[50, 0, 1], [50, 8, 1], [16, 14], [8, 24], [8, 52]]);
+    s.revolve(90, 90, Array.from({ length: 33 }, (_, i) => { const t = -Math.PI / 2 + (i / 32) * Math.PI; return [R * Math.cos(t), c[2] + R * Math.sin(t)]; }), EDGE, 72);
+    const p = (lat, lon, r = R + 0.6) => { const a = (lat * Math.PI) / 180, b = (lon * Math.PI) / 180; return [c[0] + r * Math.cos(a) * Math.cos(b), c[1] + r * Math.cos(a) * Math.sin(b), c[2] + r * Math.sin(a)]; };
+    for (const lat of [-40, -20, 0, 20, 40, 60]) s.line(Array.from({ length: 73 }, (_, i) => p(lat, i * 5)), ETCH);
+    for (let lon = 0; lon < 360; lon += 30) s.line(Array.from({ length: 33 }, (_, i) => p(-80 + i * 5, lon)), ETCH);
+    const route = (a, b) => { s.line(Array.from({ length: 41 }, (_, i) => { const t = i / 40, q = p(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 1), v = q.map((x, k) => x - c[k]), l = Math.hypot(...v), h = R + 2 + Math.sin(t * Math.PI) * 26; return v.map((x, k) => c[k] + (x / l) * h); }), ACCENT); for (const e of [a, b]) for (const w of [2.5, 5]) s.loop(Array.from({ length: 14 }, (_, i) => p(e[0] + w * Math.cos((i / 14) * TAU), e[1] + (w * Math.sin((i / 14) * TAU)) / Math.cos((e[0] * Math.PI) / 180), R + 1)), ACCENT); };
+    route([12, 100], [38, 22]); route([12, 100], [48, 128]);
     return s;
   },
 };

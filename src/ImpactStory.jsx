@@ -9,10 +9,10 @@ const STORY = {
   fr: {
     label: 'Chiffres clés',
     steps: [
-      { from: 0, to: 35, suffix: ' ans', title: 'de logiciel métier, mis en conformité NF525', text: 'J’ai mené la conformité d’un logiciel vieux de 35 ans, avec toute sa complexité. Je développe aussi Hélios Caisse : un encaissement multi-caisses et multi-magasins, entièrement centralisé.', where: 'IDEA Informatique, depuis 2026' },
+      { from: 0, to: 35, suffix: ' ans', title: 'de logiciel métier, mis en conformité NF525', text: 'Je mène la conformité d’un logiciel vieux de 35 ans, avec toute sa complexité. Je développe aussi Hélios Caisse, un encaissement multi-caisses et multi-magasins centralisé, et Hélios Pulse, qui supervise tous les sites.', where: 'IDEA Informatique, depuis 2026' },
       { from: 0, to: 40, suffix: '+', title: 'fast-foods équipés en France', text: 'Caisses et bornes Android, écrans de cuisine, sites de commande et tableaux de bord, conçus et développés de A à Z.', where: 'MS Food, 2025 à 2026', link: ['#sites', 'Voir trois de leurs sites'] },
       { from: 0, to: 700, suffix: '+', title: 'dépanneurs dans le réseau', text: 'Une plateforme qui répartit les demandes et diffuse les alertes SOS en temps réel, sur Google Cloud.', where: 'Jdepann&Go, 2026' },
-      { from: 0, to: 80, prefix: '−', suffix: ' %', title: 'd’erreurs sur des lignes de moteurs électriques', text: 'Grâce à des tableaux de bord en temps réel, avec un gain de rapidité de 37\u00a0%.', where: 'Ampere, groupe Renault, 2023 à 2025' },
+      { from: 0, to: 80, prefix: '−', suffix: ' %', title: 'd’erreurs dans une usine de moteurs électriques', text: 'Avec des tableaux de bord en temps réel : réapprovisionnement 37\u00a0% plus rapide et plus de 130\u00a0k€ économisés par an. Disponibilité des équipements passée de 54 à 92\u00a0%.', where: 'Ampere, groupe Renault, 2023 à 2025' },
       { from: 0, to: 10, suffix: ' To', title: 'fouillés en moins de 100 ms', text: 'Un moteur de recherche inspiré des SIEM, avec Quickwit, Tantivy et Elasticsearch, sur des disques durs ordinaires. La même recherche prenait des heures.', where: 'Projet personnel' },
       { from: 16.3, to: 6.2, decimals: 1, suffix: ' Gio', title: 'pour un modèle d’IA de 30 milliards de paramètres', text: 'Au lieu de 16,3 Gio. Le prix à payer est la vitesse : 27 tokens par seconde au lieu de 113.', where: 'Silex, open source, 2026' },
     ],
@@ -20,10 +20,10 @@ const STORY = {
   en: {
     label: 'Key numbers',
     steps: [
-      { from: 0, to: 35, suffix: ' years', title: 'of business software, made NF525 compliant', text: 'I led compliance with the French fiscal standard for a 35-year-old product, with all its complexity. I also build Hélios Caisse, a point of sale for many registers and stores, fully centralized.', where: 'IDEA Informatique, since 2026' },
+      { from: 0, to: 35, suffix: ' years', title: 'of business software, made NF525 compliant', text: 'I lead compliance with the French fiscal standard for a 35-year-old product, with all its complexity. I also build Hélios Caisse, a centralized point of sale for many registers and stores, and Hélios Pulse, which monitors every site.', where: 'IDEA Informatique, since 2026' },
       { from: 0, to: 40, suffix: '+', title: 'fast-food restaurants equipped in France', text: 'Android tills and kiosks, kitchen screens, ordering websites and dashboards, designed and built end to end.', where: 'MS Food, 2025 to 2026', link: ['#sites', 'See three of their websites'] },
       { from: 0, to: 700, suffix: '+', title: 'recovery drivers in the network', text: 'A platform that dispatches requests and broadcasts SOS alerts in real time, on Google Cloud.', where: 'Jdepann&Go, 2026' },
-      { from: 0, to: 80, prefix: '−', suffix: '%', title: 'errors on electric motor lines', text: 'With real-time dashboards, and a 37% gain in speed.', where: 'Ampere, Renault Group, 2023 to 2025' },
+      { from: 0, to: 80, prefix: '−', suffix: '%', title: 'errors in an electric motor plant', text: 'With real-time dashboards: restocking 37% faster and over €130K saved per year. Equipment availability rose from 54% to 92%.', where: 'Ampere, Renault Group, 2023 to 2025' },
       { from: 0, to: 10, suffix: ' TB', title: 'searched in under 100 ms', text: 'A SIEM-inspired search engine built with Quickwit, Tantivy and Elasticsearch, on ordinary hard drives. The same search used to take hours.', where: 'Personal project' },
       { from: 16.3, to: 6.2, decimals: 1, suffix: ' GiB', title: 'to run a 30-billion-parameter AI model', text: 'Instead of 16.3 GiB. The cost is speed: 27 tokens per second instead of 113.', where: 'Silex, open source, 2026' },
     ],
