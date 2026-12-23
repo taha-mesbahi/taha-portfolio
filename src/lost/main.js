@@ -1,6 +1,7 @@
 import '@fontsource-variable/inter';
 import './style.css';
 import { createPlanet } from './planet';
+import { stay } from '../origin';
 import { createHat, createPaper, fit, isChristmas, preload } from '../festive';
 
 /* Page 404. On cherche la page à travers le temps, la planète change d'époque toute seule. */
@@ -37,6 +38,7 @@ const TEXT = {
     pokes: ['Ouch.', 'Easy, there are people on it.', '8 billion people are now dizzy.', 'The penguins slipped.', 'You just cancelled gravity in Rouen.', 'The page is not underneath either.', 'Fine. The “Back” button works great, by the way.'],
   },
 };
+stay();
 let saved = null; try { saved = localStorage.getItem('tm_lang'); } catch { /* navigation privée */ }
 const lang = location.pathname.startsWith(`${BASE}fr/`) || (saved || navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en', t = TEXT[lang], still = matchMedia('(prefers-reduced-motion: reduce)').matches, now = new Date(), festive = isChristmas(now), TODAY = 6, LAST = t.eras.length - 1;
 if (festive) t.eras[TODAY][1] = now.getMonth() === 11 && now.getDate() < 26 ? t.xmas : t.party;

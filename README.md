@@ -1,47 +1,15 @@
-# Portfolio — Taha Mesbahi
+# Portfolio de Taha Mesbahi
 
-Vite + React + Tailwind. Génère un PDF propre via html2canvas + jsPDF.
+Lead Software Engineer & Technical Product Owner, Montpellier.
 
-## Démarrer en local
-```bash
-npm install
-npm run dev
-```
+**Site : https://taha-mesbahi.github.io/taha-portfolio/** ([version française](https://taha-mesbahi.github.io/taha-portfolio/fr/))
 
-## Build de production
-```bash
-npm run build
-```
+React, Vite et Tailwind. Pages pré-générées en français et en anglais, moteur d'objets isométriques, badge à physique réelle, planète en WebGL et décor de Noël en images de synthèse, écrits pour ce site.
 
-Les fichiers statiques seront dans `dist/`.
+## Droits
 
-## Déployer
-- **Netlify** : relier le repo ou glisser-déposer `dist/` après `npm run build`.
-- **Vercel** : importer le repo, Framework = Vite, Build = `npm run build`, Output = `dist`.
-- **GitHub Pages** : `npm run predeploy:gh && npm run deploy:gh` (pensez à définir `base` dans `vite.config.js` si nécessaire).
+© 2025-2026 Taha Mesbahi. Tous droits réservés.
 
----
+Ce dépôt est public pour être lu, pas réutilisé. Copier le site, son design ou son code, en tout ou partie, demande un accord écrit. Voir [LICENSE](LICENSE).
 
-## Déploiement GitHub Pages (automatique via GitHub Actions)
-1. Crée un nouveau repo **public** sur GitHub (ex: `taha-portfolio`).
-2. Push le code :
-   ```bash
-   git init
-   git add .
-   git commit -m "feat: portfolio initial"
-   git branch -M main
-   git remote add origin https://github.com/<ton-user>/taha-portfolio.git
-   git push -u origin main
-   ```
-3. Va dans **Settings → Pages** et choisis **GitHub Actions**.  
-   Le workflow `Deploy to GitHub Pages` build et publie automatiquement sur la branche **gh-pages** virtuellement (via Pages).  
-   L'URL finale sera : `https://<ton-user>.github.io/taha-portfolio/`.
-
-> Pas besoin de modifier `vite.config.js` : la commande de build définit `--base` dynamiquement.
-
-## Déploiement Netlify (drag & drop)
-1. `npm run build`
-2. Sur Netlify, clique **Add new site → Deploy manually** puis glisse le dossier `dist/`.
-3. Option : connecte ton repo, et configure
-   - Build: `npm run build`
-   - Publish: `dist`
+*This repository is public to be read, not reused. Copying the site, its design or its code, in whole or in part, requires written permission. See [LICENSE](LICENSE).*

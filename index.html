@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- © Taha Mesbahi. Tous droits réservés. All rights reserved. tm-8f41c7d2 -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -7,6 +8,7 @@
     <meta name="google-site-verification" content="6yKaRVHW9vLbCKAQ6YgUFKqK6qN4fVXZ5I0lvLwCUHE" />
     <!--seo-->
     <meta name="author" content="Taha Mesbahi">
+    <meta name="copyright" content="© Taha Mesbahi. All rights reserved.">
     <meta name="theme-color" content="#ffffff">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
@@ -19,6 +21,8 @@
       @keyframes boot { to { visibility: hidden; } }
     </style>
     <script>
+      // Copie du site posée à une autre adresse : retour à l'original. Traductions et archives restent possibles.
+      if (!/^(taha-mesbahi\.github\.io|localhost|127\.0\.0\.1|)$|(^|\.)(translate\.goog|googleusercontent\.com|archive\.org|bing\.com|microsofttranslator\.com)$/.test(location.hostname)) location.replace('https://taha-mesbahi.github.io/taha-portfolio/');
       document.documentElement.classList.add('js');
       // Thème choisi, sinon celui de l'appareil. Appliqué avant l'affichage pour éviter un flash.
       (function () { var t = null; try { t = localStorage.getItem('tm_theme'); } catch (e) {} t = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = t; document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#000000' : '#ffffff'; })();

@@ -1,6 +1,8 @@
 {
   "name": "taha-portfolio",
   "private": true,
+  "author": "Taha Mesbahi",
+  "license": "SEE LICENSE IN LICENSE",
   "version": "0.0.1",
   "type": "module",
   "scripts": {

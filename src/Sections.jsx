@@ -275,7 +275,8 @@ export function Contact({ title, profile, lang, onAdmin }) {
       <footer className="wrap pb-28">
         <FooterName name={profile.name} />
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-base text-muted">
-          <span>{profile.location}, {new Date().getFullYear()}</span>
+          <span>© {new Date().getFullYear()} {profile.name}. {lang === 'fr' ? 'Tous droits réservés.' : 'All rights reserved.'}</span>
+          <span>{profile.location}</span>
           <PrivacyLink lang={lang} />
           <button type="button" onClick={onAdmin} className="link focus-ring print:hidden">Admin</button>
         </div>

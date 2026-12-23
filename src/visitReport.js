@@ -1,3 +1,4 @@
+import { official } from './origin';
 // Rapport de visite envoyé à Taha par e-mail.
 // Rien ici ne s'exécute avant un accord explicite : voir Consent.jsx.
 
@@ -118,6 +119,7 @@ const SECTIONS = { about: 'Profil', impact: 'Chiffres clés', 'open-source': 'Op
 
 /** Démarre après l'accord. Renvoie une fonction qui arrête tout, sans rien envoyer. */
 export function startVisit() {
+  if (!official()) return; // une copie du site n'envoie rien
   if (navigator.webdriver) return () => {};
 
   const pending = read(PENDING_KEY);

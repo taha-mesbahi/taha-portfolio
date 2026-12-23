@@ -11,6 +11,6 @@ export default defineConfig(({ isSsrBuild }) => ({
     copyPublicDir: !isSsrBuild,
     // Deux pages : le portfolio et la 404, que GitHub Pages sert pour toute adresse inconnue
     ...(isSsrBuild ? {} : { rollupOptions: { input: ['index.html', '404.html'] } }),
-    sourcemap: !isSsrBuild, // Le code est compressé pour charger plus vite ; la carte permet toujours de le lire et de déboguer
+sourcemap: false, // Le code d'origine n'est pas publié avec le site
   },
 }))

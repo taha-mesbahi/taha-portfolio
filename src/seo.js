@@ -36,7 +36,7 @@ export function jsonLd(lang, updated) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'WebSite', '@id': `${HOME}#website`, url: HOME, name: 'Taha Mesbahi', inLanguage: ['en', 'fr'], publisher: me },
+      { '@type': 'WebSite', '@id': `${HOME}#website`, url: HOME, name: 'Taha Mesbahi', inLanguage: ['en', 'fr'], publisher: me, copyrightHolder: me, copyrightYear: 2026, copyrightNotice: '© Taha Mesbahi. All rights reserved.', license: 'https://github.com/taha-mesbahi/taha-portfolio/blob/main/LICENSE' },
       { '@type': 'ProfilePage', '@id': `${page}#page`, url: page, name: META[lang].title, description: META[lang].description, inLanguage: lang, isPartOf: { '@id': `${HOME}#website` }, primaryImageOfPage: `${HOME}og.jpg`, mainEntity: me, ...(updated && { dateModified: updated }) },
       person,
       ...getOpenSource(lang).map((p) => ({ '@type': 'SoftwareSourceCode', name: p.name, description: p.description, codeRepository: p.url, url: p.url, programmingLanguage: p.stack[0], author: me })),

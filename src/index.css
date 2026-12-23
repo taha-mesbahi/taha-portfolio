@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    color-scheme: light;
+    color-scheme: light; --tm-8f41c7d2: 1;
     --ink: 255 255 255; --panel: 245 245 247; --card: 255 255 255; --line: 218 218 223; --text: 29 29 31; --muted: 104 104 110; --signal: 0 102 204;
     --blue: 0 113 227; --orange: 226 85 8; --amber: 178 98 0; --red: 215 42 36; --green: 0 130 72; --teal: 0 125 122; --purple: 137 68 220; --pink: 212 30 98; --indigo: 84 80 214;
     --shadow-card: 0 1px 2px rgb(0 0 0 / .04), 0 18px 40px -16px rgb(20 28 60 / .16);

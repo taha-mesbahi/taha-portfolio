@@ -1,0 +1,49 @@
+Copyright (c) 2025-2026 Taha Mesbahi. Tous droits réservés. All rights reserved.
+
+FRANÇAIS
+
+Le code source, le design, les animations, les textes, les photos et les images de ce
+site sont la propriété de Taha Mesbahi. Ce dépôt est public pour être consulté, pas
+pour être réutilisé.
+
+Sans accord écrit préalable, il est interdit de copier, reproduire, modifier, publier,
+redistribuer ou vendre tout ou partie de ce site ou de son code, sous son nom ou sous
+un autre, y compris comme modèle d'un autre site.
+
+Restent autorisés :
+- consulter le site et lire le code sur GitHub ;
+- l'indexation par les moteurs de recherche ;
+- la lecture, le résumé et la citation du contenu par des personnes ou des assistants
+  IA, avec un lien vers https://taha-mesbahi.github.io/taha-portfolio/ ;
+- ce que la loi ou les conditions d'utilisation de GitHub permettent déjà.
+
+ENGLISH
+
+The source code, design, animations, texts, photos and images of this site belong to
+Taha Mesbahi. This repository is public to be viewed, not to be reused.
+
+Without prior written permission, you may not copy, reproduce, modify, publish,
+redistribute or sell all or part of this site or its code, under any name, including
+as a template for another site.
+
+Still allowed:
+- viewing the site and reading the code on GitHub;
+- indexing by search engines;
+- reading, summarizing and quoting the content, by people or AI assistants, with a link
+  to https://taha-mesbahi.github.io/taha-portfolio/;
+- anything already permitted by law or by the GitHub Terms of Service.
+
+TIERS / THIRD PARTIES
+
+Les éléments suivants gardent leur propre licence et ne sont pas couverts par ce texte.
+The following keep their own licence and are not covered by this notice:
+- bibliothèques listées dans package.json / libraries listed in package.json;
+- icônes Devicon (MIT) et Simple Icons (CC0), public/logos/stack;
+- police Inter (SIL Open Font License);
+- images de la Terre : NASA, domaine public / Earth images: NASA, public domain;
+- robot de l'écran de chargement, hébergé par Spline / loading screen robot, hosted by Spline;
+- logos, marques et captures d'autres sites ou logiciels, qui appartiennent à leurs
+  propriétaires / logos, trademarks and captures of other sites or software, which
+  belong to their owners.
+
+Contact : tahamesbahi123@gmail.com

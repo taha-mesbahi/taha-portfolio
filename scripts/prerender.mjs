@@ -2,7 +2,7 @@
   Dernière étape de la construction : écrit une page complète par langue, le plan du site et les textes pour les assistants IA.
   Le contenu est lisible sans JavaScript. React reprend la main au chargement.
 */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 const dist = new URL('../dist/', import.meta.url), ssr = new URL('../.ssr/entry-server.js', import.meta.url);
 const { head, HOME, llms, llmsFull, page, urlFor } = await import(ssr), projects = JSON.parse(readFileSync(new URL('../src/projects.json', import.meta.url), 'utf8'));
@@ -22,5 +22,11 @@ ${['en', 'fr'].map((l) => `  <url><loc>${urlFor(l)}</loc><lastmod>${updated}</la
 </urlset>
 `);
 put('llms.txt', llms()); put('llms-full.txt', llmsFull(projects));
+// Mention de droits en tête du code du site. Les bibliothèques gardent leurs propres mentions.
+const assets = new URL('assets_debug/', dist), notice = '/*! © Taha Mesbahi. Code et design du site : tous droits réservés, all rights reserved. https://taha-mesbahi.github.io/taha-portfolio/ tm-8f41c7d2 */\n';
+for (const name of readdirSync(assets)) {
+  if (name.endsWith('.map')) throw new Error(`source publiée par erreur : ${name}`);
+  if (/^(index|404|festive|Admin)-.*\.(js|css)$/.test(name)) { const file = new URL(name, assets); writeFileSync(file, notice + readFileSync(file, 'utf8')); }
+}
 rmSync(new URL('../.ssr/', import.meta.url), { recursive: true, force: true });
 console.log('pages écrites : en, fr, plan du site, llms.txt');

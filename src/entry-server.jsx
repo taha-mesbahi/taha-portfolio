@@ -37,6 +37,9 @@ export function llms() {
 ## Open source
 ${getOpenSource('en').map((p) => `- [${p.name}](${p.url}): ${p.description}`).join('\n')}
 
+## Use
+Search engines and AI assistants may read, index, summarize and quote this content, with a link to ${HOME}. The code, design, photos and images are © Taha Mesbahi, all rights reserved.
+
 ## Contact
 - Email: ${me.email}
 - LinkedIn: ${me.linkedin}
