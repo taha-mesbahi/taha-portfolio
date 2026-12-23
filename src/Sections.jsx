@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, FileText } from 'lucide-react';
+import { useReducedMotion } from 'framer-motion';
 import FooterName from './FooterName';
+import { draw, layOut, loadShapes, runScene } from './dots';
 import { PrivacyLink } from './Consent';
 
 const link = 'underline decoration-1 underline-offset-4 decoration-signal/50 hover:decoration-signal hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal';
@@ -47,11 +49,35 @@ export function Skills({ title, groups }) {
   );
 }
 
-// ---------- Parcours : l'année tourne quand un poste passe au centre ----------
+// ---------- Parcours : l'objet du métier et l'année changent quand un poste passe au centre ----------
+
+function JobShape({ names, active }) {
+  const canvas = useRef(null), wanted = useRef(active);
+  const reduced = useReducedMotion();
+  wanted.current = active;
+  useEffect(() => {
+    let stop, alive = true, layouts, from, to, now = -1, t = 1;
+    loadShapes().then((data) => {
+      if (!alive) return;
+      stop = runScene(canvas.current, (w, h) => { layouts = layOut(data, names, w, h, 0, 0.94); now = -1; }, (ctx, w, h, time, dt) => {
+        if (now !== wanted.current) {
+          // On repart de la position exacte des points, même au milieu d'un changement
+          const next = layouts[wanted.current]; from = now < 0 || reduced ? next : { ...from, name: '', x: from.live.x.slice(), y: from.live.y.slice(), r: from.live.r.slice(), a: from.live.a.slice(), kind: from.live.kind.slice(), u: from.live.u.slice() };
+          to = next; t = now < 0 || reduced ? 1 : 0; now = wanted.current;
+          const n = next.x.length; from = { ...from, live: { x: new Float32Array(n), y: new Float32Array(n), r: new Float32Array(n), a: new Float32Array(n), kind: new Uint8Array(n), u: new Float32Array(n) } };
+        }
+        t = Math.min(1, t + dt / 950);
+        draw(ctx, w, h, from, to, t, time, reduced, from.live);
+      });
+    });
+    return () => { alive = false; stop?.(); };
+  }, [reduced, names.join()]);
+  return <canvas ref={canvas} aria-hidden="true" className="block w-full h-[min(46vh,460px)]" />;
+}
 
 function RollingYear({ year }) {
   return (
-    <div aria-hidden="true" className="flex h-[1em] overflow-hidden text-[9rem] xl:text-[11rem] leading-none font-semibold tracking-tighter tabular-nums text-signal">
+    <div aria-hidden="true" className="flex h-[1em] overflow-hidden text-[5.5rem] xl:text-[6.5rem] leading-none font-semibold tracking-tighter tabular-nums text-signal">
       {String(year).split('').map((d, i) => (
         <span key={i} className="flex flex-col transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none" style={{ transform: `translateY(-${d}em)` }}>
           {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <span key={n} className="h-[1em]">{n}</span>)}
@@ -82,9 +108,10 @@ export function Experience({ title, more, items }) {
       <Heading>{title}</Heading>
       <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div className="hidden lg:block">
-          <div className="sticky top-[calc(50vh-7rem)]">
-            <RollingYear year={items[active].year} />
-            <p className="mt-4 text-xl text-text">{items[active].company}</p>
+          <div className="sticky top-[max(5.5rem,calc(50vh-21rem))]">
+            <JobShape names={items.map((j) => j.shape)} active={active} />
+            <div className="mt-6"><RollingYear year={items[active].year} /></div>
+            <p className="mt-3 text-xl text-text">{items[active].company}</p>
             <p className="text-muted">{items[active].period}</p>
           </div>
         </div>

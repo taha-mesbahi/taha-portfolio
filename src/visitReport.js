@@ -114,7 +114,7 @@ async function deliver(params) {
 
 // ---------- Suivi de la visite ----------
 
-const SECTIONS = { about: 'Profil', impact: 'Chiffres clés', 'open-source': 'Open source', skills: 'Compétences', experience: 'Parcours', projects: 'Projets', education: 'Formation', contact: 'Contact' };
+const SECTIONS = { about: 'Profil', impact: 'Chiffres clés', 'open-source': 'Open source', sites: 'Sites de restaurants', skills: 'Compétences', experience: 'Parcours', projects: 'Projets', education: 'Formation', contact: 'Contact' };
 
 /** Démarre après l'accord. Renvoie une fonction qui arrête tout, sans rien envoyer. */
 export function startVisit() {

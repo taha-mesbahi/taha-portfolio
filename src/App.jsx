@@ -9,6 +9,7 @@ import { db } from './firebase';
 import MusicPlayer from './MusicPlayer';
 import Consent from './Consent';
 import ImpactStory from './ImpactStory';
+import Sites from './Sites';
 import { OpenSource, Skills, Experience, Projects, Education, Contact } from './Sections';
 
 // ==========================================
@@ -36,7 +37,7 @@ const TRANSLATIONS = {
     showLess: "Réduire la liste",
     contactTitle: "Contact",
     contactDesc: "Une question technique, un retour sur un projet open source ou l’envie d’échanger ? Écrivez-moi.",
-    nav: { profile: "Profil", openSource: "Open source", work: "Projets", exp: "Parcours", stack: "Compétences", contact: "Contact" }
+    nav: { profile: "Profil", openSource: "Open source", sites: "Sites", work: "Projets", exp: "Parcours", stack: "Compétences", contact: "Contact" }
   },
   en: {
     role: "Lead Software Engineer & Technical Product Owner",
@@ -58,7 +59,7 @@ const TRANSLATIONS = {
     showLess: "Show fewer",
     contactTitle: "Contact",
     contactDesc: "A technical question, feedback on an open source project, or just want to talk? Get in touch.",
-    nav: { profile: "Profile", openSource: "Open source", work: "Projects", exp: "Experience", stack: "Skills", contact: "Contact" }
+    nav: { profile: "Profile", openSource: "Open source", sites: "Websites", work: "Projects", exp: "Experience", stack: "Skills", contact: "Contact" }
   }
 };
 
@@ -79,23 +80,25 @@ const getExperiences = (lang) => {
     const isEn = lang === 'en';
     return [
       {
-        company: "IDEA Informatique", year: 2026,
+        company: "IDEA Informatique", shape: "register", year: 2026,
         logo: null,
         link: null,
         role: "Lead Software Engineer & Technical Product Owner",
         period: isEn ? "Oct. 2026 — Today" : "Oct. 2026 — Aujourd’hui",
         location: "Montpellier",
         bullets: isEn ? [
-          "Lead the engineering of point-of-sale software.",
-          "Technical product ownership: point of sale, French fiscal rules and monitoring."
+          "Led NF525 compliance, the French fiscal standard for point of sale, for a 35-year-old business application.",
+          "Build Hélios Caisse, a point of sale for many registers and many stores, fully centralized.",
+          "Technical product ownership: point of sale, fiscal rules and monitoring."
         ] : [
-          "Direction technique d’un logiciel d’encaissement.",
-          "Product ownership technique : encaissement, conformité fiscale française et supervision."
+          "Conformité NF525 d’un logiciel métier vieux de 35 ans, avec toute sa complexité.",
+          "Développement d’Hélios Caisse : un encaissement multi-caisses et multi-magasins, entièrement centralisé.",
+          "Product ownership technique : encaissement, conformité fiscale et supervision."
         ],
         tags: ["Lead", "Product", "POS", isEn ? "Fiscal compliance" : "Conformité fiscale"]
       },
       {
-        company: "MS Food", year: 2026,
+        company: "MS Food", shape: "kiosk", year: 2026,
         logo: null,
         link: null,
         role: isEn
@@ -104,14 +107,14 @@ const getExperiences = (lang) => {
         period: isEn ? "July 2025 — Aug. 2026" : "Juil. 2025 — Août 2026",
         location: isEn ? "Multi-site — Normandie / Île-de-France (apprenticeship from Apr. to Aug. 2026)" : "Multi-site — Normandie / Île-de-France (en alternance d’avril à août 2026)",
         bullets: isEn ? [
-          "Led the end-to-end digital transformation of a multi-brand restaurant ecosystem covering 6 establishments across Normandie and Île-de-France.",
+          "Led the end-to-end digital transformation of a multi-brand restaurant ecosystem, with more than 40 fast-food restaurants equipped in France.",
           "Designed and developed the FOODEO ecosystem: Android POS and kiosks, Windows KDS, web ordering, back-office tools, digital menus and operational dashboards.",
           "Developed Planet Track Food for HACCP traceability, including temperature monitoring, checklists, history, reports and offline-capable local storage.",
           "Built FOODEO MR Configurator with Electron/Node.js to standardize restaurant menus, branding, product assets and configurations across POS, kiosks, KDS and websites.",
           "Developed MyLight’s Update for Android and Windows fleet management, device inventory, heartbeat monitoring and remote deployments using Firebase/Firestore and SHA-256 integrity verification.",
           "Managed requirements, architecture, development, testing, releases, deployment, technical documentation and user training across multiple restaurant brands."
         ] : [
-          "Pilotage de bout en bout de la transformation numérique d’un écosystème de restauration multi-enseignes couvrant 6 établissements en Normandie et Île-de-France.",
+          "Pilotage de bout en bout de la transformation numérique d’un écosystème de restauration multi-enseignes, avec plus de 40 fast-foods équipés en France.",
           "Conception et développement de l’écosystème FOODEO : POS et bornes Android, KDS Windows, commande web, backoffices, cartes digitales et tableaux de bord opérationnels.",
           "Développement de Planet Track Food pour la traçabilité HACCP : relevés de températures, checklists, historiques, rapports et fonctionnement local hors ligne.",
           "Développement de FOODEO MR Configurator sous Electron/Node.js pour standardiser menus, identité visuelle, photos produits et configurations entre POS, bornes, KDS et sites web.",
@@ -120,7 +123,7 @@ const getExperiences = (lang) => {
         ],
         tags: ["Digital Transformation", "Full-Stack", "Android", "Firebase", "HACCP", "Product"]
       },{
-  company: "Jdepann&Go", year: 2026,
+  company: "Jdepann&Go", shape: "truck", year: 2026,
   logo: "logos/jdepann-go.jpg",
   link: "https://www.jdepannandgo.fr/", // Update if different
   role: isEn ? "Director of IT Operations & Lead Developer" : "Directeur des Opérations IT & Développeur Lead",
@@ -141,7 +144,7 @@ const getExperiences = (lang) => {
   ],
   tags: ["Full-Stack", "GCP", "Security", "Product", "Ops"]
 },{
-        company: "Fnac Darty", year: 2025,
+        company: "Fnac Darty", shape: "network", year: 2025,
         logo: "logos/fnacdarty.jpeg",
         link: "https://www.fnacdarty.com/",
         role: isEn ? "Network Deployment Engineer" : "Ingénieur Déploiement Réseau",
@@ -157,7 +160,7 @@ const getExperiences = (lang) => {
         tags: ["Network", "SysAdmin", "Security"]
       },
       {
-        company: "Ampère (Renault Group)", year: 2025,
+        company: "Ampère (Renault Group)", shape: "motor", year: 2025,
         logo: "logos/ampere-renault.png",
         link: "https://www.ampere.cars/",
         role: isEn ? "Apprentice Data Engineer & Full-Stack" : "Apprenti ingénieur Data & Full-Stack",
@@ -177,7 +180,7 @@ const getExperiences = (lang) => {
         tags: ["Data", "Industrie 4.0", "Full-Stack", "Cyber"]
       },
       {
-        company: "8th Sense Group", year: 2024,
+        company: "8th Sense Group", shape: "container", year: 2024,
         logo: "logos/8thsensegrp.png",
         link: "https://8thsensegroup.ca/",
         role: isEn ? "Sales Representative (Commodities)" : "Sales Representative — Commerce",
@@ -193,7 +196,7 @@ const getExperiences = (lang) => {
         tags: ["Commerce", "Compliance", "International"]
       },
       {
-        company: "IM Discounts", year: 2023,
+        company: "IM Discounts", shape: "pallet", year: 2023,
         logo: "logos/im-discounts.svg",
         link: "https://www.im-discounts-normandie.fr/",
         role: isEn ? "IT Logistics Project Engineer" : "Ingénieur Projet Logistique-IT",
@@ -209,7 +212,7 @@ const getExperiences = (lang) => {
         tags: ["SaaS", "WMS", "ERP"]
       },
       {
-        company: "Planet Of Morocco", year: 2022,
+        company: "Planet Of Morocco", shape: "laptop", year: 2022,
         logo: "logos/planetofmorocco.png",
         link: "https://planetofmorocco.com",
         role: isEn ? "Web Marketing Manager / Dev" : "Web Marketing Manager / Dev Web",
@@ -219,7 +222,7 @@ const getExperiences = (lang) => {
         tags: ["Web", "Marketing"]
       },
       {
-        company: "AMA Détergents", year: 2021,
+        company: "AMA Détergents", shape: "bottles", year: 2021,
         logo: "logos/amadetergent.jpg",
         link: "https://enosis.ma/histoire/",
         role: isEn ? "Junior Quality Engineer" : "Ingénieur Qualité Junior",
@@ -315,16 +318,23 @@ const education = [
 ];
 
 const skills = {
-  "Data & Analytics": [ "Excel avancé", "SQL (MySQL/PSQL)", "BigQuery", "GCP", "Looker", "Spotfire", "Power BI", "AppSheet", "IBM SPSS", "SAP (S/4HANA, BTP)", "QuickWit", "RipGrep" ],
+  "Data & Analytics": [ "Excel avancé", "SQL (MySQL/PSQL)", "BigQuery", "GCP", "Looker", "Spotfire", "Power BI", "AppSheet", "IBM SPSS", "SAP (S/4HANA, BTP)" ],
+  "Moteurs de recherche & SIEM": [ "Quickwit", "Tantivy", "Elasticsearch", "SIEM", "ripgrep", "OSINT" ],
   "Développement": [ "Rust", "Kotlin", "Swift", "Python", "Node.js", "PHP", "Vue.js", "JavaScript", "TypeScript", "HTML", "CSS", "C", "Java", "Matlab/Scilab", "UML", "Git", "Firebase", "LaTeX" ],
   "IoT & Industrie 4.0": [ "Node‑RED", "OPC UA", "Arduino", "Capteurs Keyence", "Automatisation", "PLC (Siemens/Schneider)", "Step7, WinCC", "Grafana" ],
   "Automatisation": [ "n8n", "Zapier", "Workflows", "AppSheet" ],
   "IA & Chatbots": [ "LlamaIndex", "IA prompting", "VAPI", "Twilio", "ElevenLabs", "Agents conversationnels" ],
   "UX & Design": [ "Figma", "Adobe Illustrator", "Adobe Premiere Pro", "WordPress", "Shopify", "Blender", "MapBox GL" ],
-  "Cybersécurité": [ "ISO/IEC 27001", "RGPD", "SOC 2", "OSINT", "Wireshark", "GNU/Linux Hardening", "Windows Hardening", "Kali Suite", "CloudFlare Firewall", "DDoS multi-layered attacks" ],
+  "Cybersécurité": [ "ISO/IEC 27001", "RGPD", "SOC 2", "Wireshark", "GNU/Linux Hardening", "Windows Hardening", "Kali Suite", "CloudFlare Firewall", "Pentest : résilience DDoS, couches 3 à 7" ],
   "Gestion de projet": [ "Six Sigma", "Lean", "Agile/Scrum", "PMP", "DMAIC", "AMDEC", "5S", "Kaizen", "ISO 9001" ],
   "Soft skills": [ "Leadership", "Communication", "Médiation", "Gestion du temps", "Adaptabilité", "Pédagogie" ]
 };
+
+const SKILLS_EN = {
+  "Moteurs de recherche & SIEM": "Search engines & SIEM", "Développement": "Development", "IoT & Industrie 4.0": "IoT & Industry 4.0", "Automatisation": "Automation", "IA & Chatbots": "AI & chatbots", "Cybersécurité": "Cybersecurity", "Gestion de projet": "Project management",
+  "Excel avancé": "Advanced Excel", "Capteurs Keyence": "Keyence sensors", "IA prompting": "AI prompting", "Agents conversationnels": "Conversational agents", "RGPD": "GDPR", "Pentest : résilience DDoS, couches 3 à 7": "Pentesting: DDoS resilience, layers 3 to 7", "AMDEC": "FMEA", "Médiation": "Mediation", "Gestion du temps": "Time management", "Adaptabilité": "Adaptability", "Pédagogie": "Teaching"
+};
+const translateSkills = (groups) => Object.fromEntries(Object.entries(groups).map(([g, items]) => [SKILLS_EN[g] || g, items.map((i) => SKILLS_EN[i] || i)]));
 
 // ==========================================
 // 2. SEO & UTILS
@@ -509,8 +519,8 @@ export default function App() {
       {/* --- NAVIGATION --- */}
       <nav aria-label={lang === 'fr' ? 'Navigation principale' : 'Main navigation'} className="fixed top-4 inset-x-0 z-50 flex justify-center px-3 print:hidden">
         <div className="flex items-center gap-0.5 max-w-full overflow-x-auto no-scrollbar rounded-full border border-line bg-panel/95 p-1 text-[13px] sm:text-sm">
-          {[['about', t.nav.profile], ['open-source', t.nav.openSource], ['skills', t.nav.stack], ['experience', t.nav.exp], ['projects', t.nav.work]].map(([id, name]) => (
-            <a key={id} href={`#${id}`} onClick={scrollToId(id)} className={`${id === 'about' || id === 'skills' ? 'hidden sm:block ' : ''}px-2 sm:px-3 py-2 rounded-full whitespace-nowrap text-text/80 hover:text-white hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal`}>{name}</a>
+          {[['about', t.nav.profile], ['open-source', t.nav.openSource], ['sites', t.nav.sites], ['skills', t.nav.stack], ['experience', t.nav.exp], ['projects', t.nav.work]].map(([id, name]) => (
+            <a key={id} href={`#${id}`} onClick={scrollToId(id)} className={`${['about', 'skills', 'sites'].includes(id) ? 'hidden sm:block ' : ''}px-2 sm:px-3 py-2 rounded-full whitespace-nowrap text-text/80 hover:text-white hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal`}>{name}</a>
           ))}
           <button type="button" onClick={toggleLang} aria-label={lang === 'fr' ? 'Switch to English' : 'Passer en français'} className="px-2 sm:px-3 py-2 rounded-full whitespace-nowrap text-text/80 hover:text-white hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-signal">{lang === 'fr' ? 'EN' : 'FR'}</button>
           <a href="#contact" onClick={scrollToId('contact')} className="px-3 sm:px-4 py-2 rounded-full whitespace-nowrap bg-signal text-ink font-medium hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">{t.nav.contact}</a>
@@ -538,7 +548,8 @@ export default function App() {
         </ImpactStory>
 
         <OpenSource title={t.openSource} cta={t.viewCode} items={openSourceData} />
-        <Skills title={t.stack} groups={skills} />
+        <Sites lang={lang} />
+        <Skills title={t.stack} groups={lang === 'fr' ? skills : translateSkills(skills)} />
         <Experience title={t.experience} more={t.more} items={experiencesData} />
         <Projects title={t.selectedWork} loading={loadingProjects} waiting={t.waiting} items={projects} openLightbox={openLightbox} />
         <Education title={t.education} certTitle={t.certifications} all={t.all} showAll={t.showAll} showLess={t.showLess} schools={education} certs={filteredCerts} domains={domains} domain={domain} setDomain={setDomain} />
