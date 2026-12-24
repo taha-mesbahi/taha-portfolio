@@ -263,6 +263,16 @@ export const getOpenSource = (lang) => {
       stack: ["Rust", "Tauri", "Swift", "ML-KEM"]
     },
     {
+      name: "Ronde",
+      url: "https://github.com/taha-mesbahi/ronde",
+      site: isEn ? "https://taha-mesbahi.github.io/ronde/" : "https://taha-mesbahi.github.io/ronde/fr/",
+      object: "ronde",
+      description: isEn
+        ? "A free antivirus for the Mac, written in Rust. It looks for viruses, ransomware and spyware, watches over the Mac between two rounds, and says in plain words what to do. Engines find, fixed rules decide, and an AI on your own Mac can only explain. The measurements are public. No independent laboratory has tested it yet."
+        : "Un antivirus gratuit pour Mac, écrit en Rust. Il cherche les virus, les rançongiciels et les logiciels espions, veille entre deux rondes, et dit en mots simples quoi faire. Des moteurs cherchent, des règles fixes décident, et une IA installée sur votre Mac peut seulement expliquer. Les mesures sont publiques. Aucun laboratoire indépendant ne l’a encore testé.",
+      stack: ["Rust", "YARA-X", "ClamAV", "macOS"]
+    },
+    {
       name: "Before You Ship",
       url: "https://github.com/taha-mesbahi/before-you-ship",
       object: "gate",
