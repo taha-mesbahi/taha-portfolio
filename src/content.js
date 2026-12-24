@@ -253,6 +253,16 @@ export const getOpenSource = (lang) => {
       stack: ["Rust", "Metal", "LLM"]
     },
     {
+      name: "Qufla",
+      url: "https://github.com/taha-mesbahi/qufla",
+      site: isEn ? "https://taha-mesbahi.github.io/qufla/" : "https://taha-mesbahi.github.io/qufla/fr/",
+      object: "qufla",
+      description: isEn
+        ? "A free app for Mac, Windows and Linux that encrypts a file before you send it. The other person opens it in a browser, with nothing to install. Written in Rust on the open age format, it locks 1 GiB in 0.56 s, almost twice as fast as the original tool. The measurements are public. The code has not been audited yet."
+        : "Une app gratuite pour Mac, Windows et Linux qui chiffre un fichier avant l’envoi. L’autre personne l’ouvre dans son navigateur, sans rien installer. Écrite en Rust sur le format ouvert age, elle verrouille 1 Gio en 0,56 s, presque deux fois plus vite que l’outil d’origine. Les mesures sont publiques. Le code n’a pas encore été audité.",
+      stack: ["Rust", "Tauri", "Swift", "ML-KEM"]
+    },
+    {
       name: "Before You Ship",
       url: "https://github.com/taha-mesbahi/before-you-ship",
       object: "gate",
