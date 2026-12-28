@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Consent from './Consent';
 import ImpactStory from './ImpactStory';
 import Sites from './Sites';
+import Cities from './Cities';
 import Identity from './Identity';
 import LoadingScreen from './Loading';
 import { OpenSource, Skills, Experience, Projects, Education, Certifications, Contact } from './Sections';
@@ -135,6 +136,7 @@ export default function App({ initialLang, initialProjects = SNAPSHOT }) {
         <Projects title={t.selectedWork} items={projects.map((p) => inLang(p, lang))} lang={lang} openLightbox={openLightbox} />
         <Education title={t.education} schools={getEducation(lang)} />
         <Certifications title={t.certifications} more={t.moreCerts} less={t.less} valid={t.validUntil} lang={lang} groups={CERTIFICATIONS} />
+        <Cities lang={lang} />
         <Contact title={t.contactTitle} profile={profileData} lang={lang} onAdmin={handleAdminClick} />
       </main>
 
