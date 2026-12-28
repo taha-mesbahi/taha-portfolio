@@ -15,6 +15,9 @@ export const FRAMES = [
   { from: 4084, to: 5160, top: 66 },
 ];
 
+/* Le nœud de chaque ville dans le réseau : le sommet de son monument le plus haut, ou du pic Saint-Loup. */
+const NODES = [[470, 74], [1415, 428], [2386, 186], [3730, 246], [4254, 82]];
+
 /* Bateaux, puis tram : place sur la planche, place dans la scène, balancement (dérive, durée, décalage, houle, roulis), ligne de flottaison. */
 const SHEET = { w: 1545, h: 644, boxes: [[0, 0, 450, 320], [454, 0, 360, 320], [818, 0, 592, 320], [0, 322, 165, 320], [169, 322, 250, 320], [423, 322, 210, 320], [637, 322, 580, 320], [1221, 322, 320, 96]] };
 const DRIFT = [[26, 47, 0, 1.2, .001], [30, 39, 2, .8, .001], [44, 61, 1, 3.4, .007], [12, 29, 3, 5, .035], [10, 23, 5, 5, .03], [10, 27, 4, 5, .03], [34, 71, 2, 4.4, .008]];
@@ -154,7 +157,7 @@ const mix = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * t * (t * (t * 6 
 const BIRDS = [[1010, 330, 1], [1070, 290, .8], [1130, 352, .7], [1945, 250, .7], [2010, 290, .9], [2560, 350, .8], [2640, 300, 1], [2720, 372, .8], [2850, 330, 1.2], [2932, 392, .9], [3010, 300, 1], [3115, 366, 1.25], [3205, 296, .85], [3265, 424, .8], [3530, 392, .8], [3470, 344, 1], [4400, 400, .9], [4466, 352, .75], [4540, 310, 1]];
 
 /** Démarre le panorama. `progress()` rend la position dans le récit : 0 vue d'ensemble, 1 à 5 les villes, 6 vue d'ensemble en couleurs. */
-export function panorama({ canvas, sky, base, dark, still, progress, onWave }) {
+export function panorama({ canvas, sky, base, dark, still, progress, onWave, links }) {
   const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance' }); if (!gl) throw new Error('WebGL2 absent');
   const ctx = sky.getContext('2d'), small = Math.min(innerWidth, screen.width) <= 820 || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096 ? '-s' : '';
   const scene = program(gl, `#version 300 es\nin vec2 a; void main(){ gl_Position = vec4(a * 2. - 1., 0, 1); }`, SCENE), moving = program(gl, MOVING.vertex, MOVING.fragment);
@@ -190,8 +193,9 @@ export function panorama({ canvas, sky, base, dark, still, progress, onWave }) {
   /* Cadre d'une étape : la ville à droite du texte sur un grand écran, sous le texte sur un téléphone. */
   function stop(i) {
     const f = FRAMES[i - 1], tall = w < 900;
-    if (!f) { const k = tall ? Math.max(w / W, h * .5 / 1330) : w / W; return { k, x: W / 2, y: WATER - h * (tall ? .74 : .72) / k, from: 0, to: W, veil: 0, wide: tall }; }
-    if (tall) { const k = Math.min(w / (f.to - f.from + 10), h * .56 / (WATER - f.top + 90)); return { k, x: (f.from + f.to) / 2, y: WATER - h * .82 / k, from: f.from, to: f.to, veil: 1 }; }
+    if (!f) { const k = tall ? Math.max(w / W, (h * .8 - 380) / 1110) : w / W; return { k, x: W / 2, y: WATER - h * (tall ? .8 : .74) / k, from: 0, to: W, veil: 0, wide: tall }; }
+    if (tall) { /* Le sommet du monument, donc le nœud du réseau, reste sous le texte. */
+      const k = Math.max(.24, Math.min(w / (f.to - f.from + 10), (h * .82 - Math.max(312, h * .11 + 212)) / (WATER - f.top + 24))); return { k, x: (f.from + f.to) / 2, y: WATER - h * .82 / k, from: f.from, to: f.to, veil: 1 }; }
     const k = Math.min(h * .665 / (WATER - f.top + 6), w * .56 / (f.to - f.from)); return { k, x: (f.from + f.to) / 2 - w * .2 / k, y: WATER - h * .765 / k, from: f.from, to: f.to, veil: 1 };
   }
   function camera(s, t) {
@@ -218,6 +222,42 @@ export function panorama({ canvas, sky, base, dark, still, progress, onWave }) {
       const g = ctx.createLinearGradient(x, 0, x + tail, 0); g.addColorStop(0, `rgba(${glow},${.9 * a})`); g.addColorStop(1, `rgba(${glow},0)`); ctx.strokeStyle = g; ctx.lineWidth = r * .8; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + tail, y); ctx.stroke(); ctx.fillStyle = `rgba(${glow},${a})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
     }
   }
+  /*
+    Le réseau. Trois sortes de traits, de la même lumière : d'une entreprise à sa ville, d'une ville à la suivante,
+    et, à la fin, de chaque ville à toutes les autres. Des points circulent dessus.
+  */
+  const grown = new Map(), grow = (key, on, dt, speed = 1.1) => { const v = clamp((grown.get(key) ?? 0) + (on ? dt * speed : -dt * 2.6), 0, 1); grown.set(key, v); return ease(v); };
+  function thread(a, c1, c2, b, part, alpha, t, seed, width) {
+    if (part <= .002 || alpha <= .01) return; const at = (u) => { const v = 1 - u; return [0, 1].map((k) => v * v * v * a[k] + 3 * v * v * u * c1[k] + 3 * v * u * u * c2[k] + u * u * u * b[k]); };
+    const blue = night ? '120,190,255' : '0,102,204', hot = night ? '255,220,140' : '255,138,36', n = 40; ctx.beginPath(); for (let i = 0; i <= n; i++) { const q = at(i / n * part); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }
+    ctx.lineJoin = 'round'; ctx.strokeStyle = night ? `rgba(${blue},${.2 * alpha})` : `rgba(255,255,255,${.75 * alpha})`; ctx.lineWidth = width * 3.2; ctx.stroke(); ctx.strokeStyle = `rgba(${blue},${.95 * alpha})`; ctx.lineWidth = width; ctx.stroke();
+    for (let i = 0; i < 2; i++) { const u = (still ? .35 : (t * .24 + seed * .37 + i * .5) % 1), q = at(u); if (u > part) continue; ctx.fillStyle = `rgba(${hot},${.28 * alpha})`; ctx.beginPath(); ctx.arc(q[0], q[1], width * 3.4, 0, 7); ctx.fill(); ctx.fillStyle = `rgba(${hot},${alpha})`; ctx.beginPath(); ctx.arc(q[0], q[1], width * 1.7, 0, 7); ctx.fill(); }
+  }
+  function network(cam, s, t, dt) {
+    const X = (x) => (x - cam.x) * cam.k + w / 2, Y = (y) => (y - cam.y) * cam.k, near = (x) => mix(1, clamp((x - cam.from + 220) / 260, 0, 1) * clamp((cam.to + 220 - x) / 260, 0, 1), cam.veil);
+    const spots = NODES.map(([x, y]) => [X(x), Y(y)]), here = Math.round(s), settled = Math.abs(s - here) < .3, all = s > 5.55, wide = clamp(w / 900, .75, 1.25);
+    /* D'une ville à l'autre. Le trait avance avec la caméra. */
+    for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) {
+      const next = j === i + 1, part = next ? ease(clamp((s - i - 1.18) / .62, 0, 1)) : grow(`${i}${j}`, all, dt, .55 + .12 * (4 - (j - i))), a = spots[i], b = spots[j], d = b[0] - a[0], up = mix(Math.min(w < 900 ? 34 : h * .16, Math.abs(d) * (next ? .11 : .035) + 18), 24, cam.veil);
+      if (part <= 0 || Math.max(a[0], b[0]) < -40 || Math.min(a[0], b[0]) > w + 40) continue; const top = Math.min(a[1], b[1]) - up;
+      const alpha = Math.max(near(NODES[i][0]) * (1 - clamp((-a[0]) / w, 0, 1)), near(NODES[j][0])) * mix(1, all ? 1 : .55, cam.veil); ctx.save(); if (cam.veil > .02) { const g = clamp(X(cam.from) - 170 * cam.k, 0, w); ctx.beginPath(); ctx.rect(mix(0, g, cam.veil), 0, w, h); ctx.clip(); }
+      thread(a, [a[0] + d * .28, top], [b[0] - d * .28, top], b, part, alpha * (next ? 1 : .7), t * (j % 2 ? 1 : .8), i * 3 + j, (next ? 2 : 1.35) * wide); ctx.restore();
+    }
+    /* Des entreprises vers la ville, une fois qu'elle est en couleurs. */
+    for (let i = 0; i < 5; i++) {
+      const on = here === i + 1 && settled && wave > (FRAMES[i].from + FRAMES[i].to) / 2, chips = (on || (grown.get(`v${i}0`) ?? 0) > 0) ? links?.(i) ?? [] : [], base0 = chips.length ? canvas.getBoundingClientRect() : null;
+      chips.forEach((el, q) => {
+        const wait = grow(`w${i}${q}`, on, dt, 3 / (q + 1)) >= 1 || (grown.get(`v${i}${q}`) ?? 0) > 0, part = grow(`v${i}${q}`, on && wait, dt, 1.2); if (part <= 0) return;
+        const r = el.getBoundingClientRect(), side = w >= 900, a = side ? [r.right - base0.left - 6, r.top - base0.top + r.height / 2] : [r.left - base0.left + r.width / 2, r.bottom - base0.top - 4], b = spots[i], dx = b[0] - a[0];
+        thread(a, side ? [a[0] + dx * .55, a[1]] : [a[0], a[1] + (b[1] - a[1]) * .5], side ? [b[0] - dx * .3, b[1] - 26] : [b[0], b[1] - 34], b, part, 1, t, q + i, 1.8 * wide);
+      });
+    }
+    /* Le nœud lui-même : un point clair, et une onde quand la ville s'anime. */
+    spots.forEach(([x, y], i) => {
+      const lit = grow(`n${i}`, wave > (FRAMES[i].from + FRAMES[i].to) / 2, dt, 1.6), a = near(NODES[i][0]) * lit; if (a < .02 || x < -40 || x > w + 40) return; const r = 4.4 * wide, ring = still ? .4 : (t * .55 + i * .23) % 1, hot = night ? '255,220,140' : '255,138,36';
+      ctx.strokeStyle = `rgba(${hot},${(1 - ring) * .75 * a})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + ring * 22 * wide, 0, 7); ctx.stroke(); ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.arc(x, y, r + 2, 0, 7); ctx.fill(); ctx.fillStyle = `rgba(${hot},${a})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    });
+  }
   const SKYLINE = [757,729,727,720,695,695,685,683,682,684,706,701,459,407,371,387,371,432,556,547,359,273,193,77,193,273,360,550,547,379,327,327,327,327,327,413,673,647,639,639,632,639,639,580,489,511,587,720,720,712,519,511,495,495,495,495,495,503,511,535,592,579,569,562,555,535,515,486,457,438,435,435,456,491,519,539,545,552,558,545,524,427,417,417,417,417,490,490,490,490,490,490,402,402,402,402,413,687,678,622,602,602,572,572,379,379,379,421,355,355,351,335,365,349,351,341,297,273,199,188,232,274,495,495,495,495,495,495,495,495,495,450,442,442,442,451,467,786,802,826,836,851,879,882,871,633,602,584,571,563,558,557,557,558,563,571,584,602,633,861,872,882,892,897,901,841,792,761,630,505,445,464,505,630,635,722,706,682,625,507,507,507,546,546,351,289,249,289,351,546,546,546,546,546,513,513,513,485,452,502,549,697,723,722,697,652,622,685,695,720,217,140,82,135,217,226,680,675,675,675,675,675,675,697,740,773,767,765,575,567,560,559,566,574,381,381,381,380,376,381,381,378,333,298,270,290,299,509,509,509,351,351,297,351,364,549,549,547], covered = (x, y) => (SKYLINE[Math.floor(x / 20)] ?? 1500) < y + 14;
 
   function paintFrame(now) {
@@ -239,7 +279,7 @@ export function panorama({ canvas, sky, base, dark, still, progress, onWave }) {
     const shift = () => -eye * .5, run = W + 900;
     for (const [start, v] of TRAMS) { const x = still ? start : ((start + t * v) % run + run) % run - 400; show(SHEET.boxes[7], x + shift(), DECK - 88); }
     DRIFT.forEach(([far, slow, phase, heave, roll], i) => { const x = AT[i] + (still ? 0 : Math.sin(t * 6.283 / slow + phase) * far), y = 1080 + (still ? 0 : Math.sin(t * .9 + phase * 2) * heave), lean = still ? 0 : Math.sin(t * .9 + phase * 2 + 1.1) * roll, box = SHEET.boxes[i]; if (paint) show(box, x, FLOAT[i] - (1400 - FLOAT[i]) * .8, GHOST[i], lean); show(box, x, y, false, lean); });
-    over(cam, t); if (seen && (!still || at !== s || Math.abs(goal(at) - wave) > 1 || painted < 1)) next();
+    over(cam, t); network(cam, at, t, dt); if (seen && (!still || at !== s || Math.abs(goal(at) - wave) > 1 || painted < 1)) next();
   }
   const next = () => { if (!frame && alive) frame = requestAnimationFrame(paintFrame); };
   const watch = new ResizeObserver(size), eyes = new IntersectionObserver(([v]) => { seen = v.isIntersecting; if (seen) { before = performance.now(); next(); } }), move = (e) => { pointer = e.pointerType === 'mouse' ? e.clientX / innerWidth - .5 : 0; }, scroll = () => { if (seen) next(); };

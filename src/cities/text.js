@@ -1,4 +1,4 @@
-/** Textes de la section « Mes cinq villes ». L'ordre suit le panorama, de gauche à droite. */
+/** Textes de la section « Mon réseau ». L'ordre suit le panorama, de gauche à droite. Entreprises et chiffres viennent du parcours (content.js, ImpactStory.jsx). */
 const EMBLEMS = {
   fr: {
     france: 'Fleur de lis, emblème historique de la France', normandie: 'Les deux léopards de Normandie', occitanie: 'La croix occitane',
@@ -10,26 +10,42 @@ const EMBLEMS = {
   },
 };
 const PLACES = [['france', 'normandie'], ['france', 'occitanie'], ['france', 'occitanie'], ['maroc', 'tanger'], ['maroc', 'casablanca']];
+/* Les liens de chaque ville : nom, lieu s'il est ailleurs, logo déjà utilisé dans le parcours. */
+const LINKS = [
+  [['INSA Rouen Normandie', '', 'insarouen.jpg'], ['Ampere, groupe Renault', '', 'ampere-renault.png'], ['MS Food'], ['Fnac Darty', '', 'fnacdarty.jpeg'], ['IM Discounts', '', 'im-discounts-mark.webp']],
+  [['IDEA Informatique', '', 'idea-informatique.webp']],
+  [],
+  [['العربية'], ['Français'], ['English']],
+  [['AMA Détergents', 'El Jadida', 'amadetergent.jpg'], ['INSA Euro-Méditerranée', 'Fès', 'INSA_Euro-Mediterranee_Fes.png'], ['Planet Of Morocco', 'Fès', 'planet-of-morocco-mark.webp']],
+];
 const WORDS = {
   fr: {
-    title: 'Mes cinq villes', intro: 'De Rouen à Casablanca, en suivant l’eau.', end: 'Un même pont les relie toutes.', again: 'Choisissez une ville pour y retourner.', art: 'Panorama des cinq villes, de Rouen à Casablanca, reliées par un même pont au-dessus de l’eau.',
+    title: 'Mon réseau, de\u00a0Rouen à\u00a0Casablanca', intro: 'Cinq villes, deux pays, trois langues.', end: 'Un seul réseau, deux rives.',
+    art: 'Panorama de Rouen, Montpellier, Béziers, Tanger et Casablanca, reliées par un même pont au-dessus de l’eau : la cathédrale et le Gros-Horloge, le Peyrou et l’aqueduc des Arceaux, la cathédrale Saint-Nazaire et le Pont Vieux, le cap Spartel et la médina, la mosquée Hassan II et le quartier d’affaires.',
+    proof: [['9', 'entreprises, en France, au Maroc et au Canada'], ['40+', 'fast-foods équipés en France, avec MS Food'], ['700+', 'dépanneurs dans le réseau de Jdepann&Go']],
     cities: [
-      ['Rouen', 'Normandie, France', 'Mon diplôme d’ingénieur, à l’INSA', 'La cathédrale et sa flèche, le Gros-Horloge et les maisons à colombages.'],
-      ['Montpellier', 'Occitanie, France', 'Mon travail aujourd’hui, chez IDEA Informatique', 'La promenade du Peyrou, l’aqueduc des Arceaux, les Trois Grâces, la cathédrale Saint‑Pierre et le pic Saint‑Loup.'],
-      ['Béziers', 'Occitanie, France', 'Ma ville préférée', 'La cathédrale Saint‑Nazaire et l’ancien palais des évêques sur leurs remparts, au-dessus de l’Orb et du Pont Vieux.'],
-      ['Tanger', 'Tanger-Tétouan-Al Hoceïma, Maroc', 'Ma ville natale', 'Le phare du cap Spartel, un café en terrasses face à la mer, la médina et la kasbah.'],
-      ['Casablanca', 'Casablanca-Settat, Maroc', 'Mon coup de cœur, pour son pôle économique', 'La mosquée Hassan II, le quartier d’affaires et le port.'],
+      ['Rouen', 'Normandie, France', 'Mon école d’ingénieur et quatre entreprises', 'J’y ai connu le terrain : l’usine, le magasin et le restaurant.'],
+      ['Montpellier', 'Occitanie, France', 'Mon travail aujourd’hui, chez IDEA Informatique', 'J’y mène la conformité NF525 d’un logiciel de 35 ans et j’y développe Hélios Caisse.'],
+      ['Béziers', 'Occitanie, France', 'Ma ville préférée', 'Un point d’attache de plus dans la région où je travaille.'],
+      ['Tanger', 'Tanger-Tétouan-Al Hoceïma, Maroc', 'Ma ville natale, face à l’Europe', 'Franco-marocain, je parle arabe, français et anglais.'],
+      ['Casablanca', 'Casablanca-Settat, Maroc', 'Mon coup de cœur, pour son pôle économique', 'Au Maroc, mon parcours passe aussi par El Jadida, dans la même région, et par Fès.'],
     ],
   },
   en: {
-    title: 'My five cities', intro: 'From Rouen to Casablanca, along the water.', end: 'One bridge links them all.', again: 'Pick a city to go back to it.', art: 'Panorama of the five cities, from Rouen to Casablanca, linked by a single bridge above the water.',
+    title: 'My network, from\u00a0Rouen to\u00a0Casablanca', intro: 'Five cities, two countries, three languages.', end: 'One network, two shores.',
+    art: 'Panorama of Rouen, Montpellier, Béziers, Tangier and Casablanca, linked by a single bridge above the water: the cathedral and the Gros-Horloge, the Peyrou and the Arceaux aqueduct, Saint-Nazaire Cathedral and the Old Bridge, Cape Spartel and the medina, the Hassan II Mosque and the business district.',
+    proof: [['9', 'companies, in France, Morocco and Canada'], ['40+', 'fast-food restaurants equipped in France, with MS Food'], ['700+', 'recovery drivers in the Jdepann&Go network']],
     cities: [
-      ['Rouen', 'Normandy, France', 'My engineering degree, at INSA', 'The cathedral and its spire, the Gros-Horloge clock and the half-timbered houses.'],
-      ['Montpellier', 'Occitanie, France', 'My work today, at IDEA Informatique', 'The Peyrou promenade, the Arceaux aqueduct, the Three Graces, Saint‑Pierre Cathedral and Pic Saint‑Loup.'],
-      ['Béziers', 'Occitanie, France', 'My favourite city', 'Saint‑Nazaire Cathedral and the former bishops’ palace on their ramparts, above the river Orb and the Old Bridge.'],
-      ['Tangier', 'Tanger-Tetouan-Al Hoceima, Morocco', 'Where I was born', 'The Cape Spartel lighthouse, a terraced café facing the sea, the medina and the kasbah.'],
-      ['Casablanca', 'Casablanca-Settat, Morocco', 'The one I admire, for its business hub', 'The Hassan II Mosque, the business district and the port.'],
+      ['Rouen', 'Normandy, France', 'My engineering school and four companies', 'I learned the field there: the factory, the store and the restaurant.'],
+      ['Montpellier', 'Occitanie, France', 'My work today, at IDEA Informatique', 'I lead NF525 compliance for a 35-year-old product and build Hélios Caisse.'],
+      ['Béziers', 'Occitanie, France', 'My favourite city', 'One more anchor in the region where I work.'],
+      ['Tangier', 'Tanger-Tetouan-Al Hoceima, Morocco', 'Where I was born, facing Europe', 'French-Moroccan, I speak Arabic, French and English.'],
+      ['Casablanca', 'Casablanca-Settat, Morocco', 'The one I admire, for its business hub', 'In Morocco, my path also runs through El Jadida, in the same region, and Fez.'],
     ],
   },
 };
-export const citiesText = (lang) => ({ ...WORDS[lang], cities: WORDS[lang].cities.map(([name, region, fact, see], i) => ({ name, region, fact, see, emblems: PLACES[i].map((id) => ({ id, label: EMBLEMS[lang][id] })) })) });
+const PLACE = { en: { Fès: 'Fez' }, fr: {} }, NAME = { en: { 'Ampere, groupe Renault': 'Ampere, Renault Group' }, fr: {} };
+export const citiesText = (lang) => ({ ...WORDS[lang], cities: WORDS[lang].cities.map(([name, region, fact, see], i) => ({
+  name, region, fact, see, emblems: PLACES[i].map((id) => ({ id, label: EMBLEMS[lang][id] })),
+  links: LINKS[i].map(([n, place, logo]) => ({ name: NAME[lang][n] ?? n, place: PLACE[lang][place] ?? place, logo })),
+})) });
