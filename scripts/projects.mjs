@@ -1,7 +1,7 @@
 /* Copie les textes publics des projets (Firestore) dans src/projects.json, pour les inclure dans la page. Sans réseau, la copie existante reste. */
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const file = new URL('../src/projects.json', import.meta.url), config = readFileSync(new URL('../src/firebase.js', import.meta.url), 'utf8');
+const file = new URL('../src/projects.json', import.meta.url), config = readFileSync(new URL('../src/firebaseConfig.js', import.meta.url), 'utf8');
 const [key, project] = ['apiKey', 'projectId'].map((k) => config.match(new RegExp(`${k}: "([^"]+)"`))[1]);
 const value = (x) => ('stringValue' in x ? x.stringValue : 'booleanValue' in x ? x.booleanValue : 'timestampValue' in x ? x.timestampValue : 'arrayValue' in x ? (x.arrayValue.values || []).map(value) : null);
 try {

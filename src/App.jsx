@@ -14,7 +14,7 @@ import { toggleTheme, useTheme } from './theme';
 import { TRANSLATIONS, SKILL_OBJECTS, getEducation, getExperiences, getOpenSource, getProfile, skills, translateSkills } from './content';
 import { firstLang, langOfPath, pathFor, rememberLang } from './lang';
 import { applySeo } from './seo';
-import { uncover } from './dots';
+import { uncover, whenNear } from './dots';
 import { inLang, SNAPSHOT } from './projects';
 
 /** Sur le serveur, la page est rendue sans écran de chargement ni lecteur : le texte complet, rien d'autre. */
@@ -43,13 +43,13 @@ export default function App({ initialLang, initialProjects = SNAPSHOT }) {
     const finish = () => { const left = Math.min(dressedAt.current + 2600, begun + 7500) - performance.now(); if (dressedAt.current && left > 30) { timer = setTimeout(finish, left); return; } uncover(); setLoading(false); };
     timer = setTimeout(finish, 5000);
 
-    // Les textes des projets sont déjà dans la page. La base ne sert qu'à les rafraîchir et à ajouter les images.
-    let stop, alive = true;
-    const live = setTimeout(() => import('./liveProjects').then(({ watchProjects }) => { if (alive) stop = watchProjects(setProjects); }).catch(() => {}), 1200);
+    // Les textes des projets sont déjà dans la page. La base ne sert qu'à les rafraîchir et à ajouter les images, quand on s'en approche.
+    let alive = true; const shelf = document.getElementById('projects');
+    const live = shelf && whenNear(shelf, () => import('./liveProjects').then(({ readProjects }) => readProjects()).then((list) => { if (alive && list.length) setProjects(list); }).catch(() => {}), '2400px');
     const back = () => setLang(langOfPath(window.location.pathname));
     window.addEventListener('popstate', back);
 
-    return () => { alive = false; clearTimeout(timer); clearTimeout(live); stop?.(); window.removeEventListener('popstate', back); }
+    return () => { alive = false; clearTimeout(timer); live?.(); window.removeEventListener('popstate', back); }
   }, []);
 
   // Titre, description et adresse suivent la langue
@@ -101,11 +101,11 @@ export default function App({ initialLang, initialProjects = SNAPSHOT }) {
       <nav aria-label={lang === 'fr' ? 'Navigation principale' : 'Main navigation'} className="fixed top-4 inset-x-0 z-50 flex justify-center px-3 print:hidden">
         <div className="flex items-center max-w-full overflow-x-auto no-scrollbar rounded-full bg-card/75 shadow-float backdrop-blur-xl backdrop-saturate-150 p-1 text-sm">
           {[['about', t.nav.profile], ['open-source', t.nav.openSource], ['sites', t.nav.sites], ['skills', t.nav.stack], ['experience', t.nav.exp], ['projects', t.nav.work]].map(([id, name]) => (
-            <a key={id} href={`#${id}`} onClick={scrollToId(id)} className={`${['about', 'open-source', 'skills', 'sites'].includes(id) ? 'hidden md:block ' : ''}focus-ring px-3 py-2.5 rounded-full whitespace-nowrap text-text/80 hover:text-text hover:bg-text/[0.06]`}>{name}</a>
+            <a key={id} href={`#${id}`} onClick={scrollToId(id)} className={`${['about', 'open-source', 'skills', 'sites'].includes(id) ? 'hidden md:block ' : ''}focus-ring px-3 max-[379px]:px-2 max-[339px]:px-1.5 max-[379px]:text-[0.8125rem] py-2.5 rounded-full whitespace-nowrap text-text/80 hover:text-text hover:bg-text/[0.06]`}>{name}</a>
           ))}
-          <a href={pathFor(other)} hrefLang={other} lang={other} onClick={switchLang} aria-label={lang === 'fr' ? 'Switch to English' : 'Passer en français'} className="focus-ring px-3 py-2.5 rounded-full whitespace-nowrap text-text/80 hover:text-text hover:bg-text/[0.06]">{lang === 'fr' ? 'EN' : 'FR'}</a>
+          <a href={pathFor(other)} hrefLang={other} lang={other} onClick={switchLang} aria-label={lang === 'fr' ? 'Switch to English' : 'Passer en français'} className="focus-ring px-3 max-[379px]:px-2 max-[339px]:px-1.5 max-[379px]:text-[0.8125rem] py-2.5 rounded-full whitespace-nowrap text-text/80 hover:text-text hover:bg-text/[0.06]">{lang === 'fr' ? 'EN' : 'FR'}</a>
           <button type="button" onClick={(e) => toggleTheme(e.currentTarget)} aria-label={{ fr: { dark: 'Passer en mode clair', light: 'Passer en mode sombre' }, en: { dark: 'Switch to light mode', light: 'Switch to dark mode' } }[lang][theme]} className="focus-ring grid h-10 w-10 shrink-0 place-items-center rounded-full text-text/80 hover:text-text hover:bg-text/[0.06]">{theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}</button>
-          <a href="#contact" onClick={scrollToId('contact')} className="focus-ring ml-1 px-4 py-2.5 rounded-full whitespace-nowrap bg-text text-ink font-medium hover:opacity-85">{t.nav.contact}</a>
+          <a href="#contact" onClick={scrollToId('contact')} className="focus-ring ml-1 max-[379px]:ml-0 px-4 max-[379px]:px-3 max-[379px]:text-[0.8125rem] py-2.5 rounded-full whitespace-nowrap bg-text text-ink font-medium hover:opacity-85">{t.nav.contact}</a>
         </div>
       </nav>
 

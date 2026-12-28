@@ -13,7 +13,7 @@ const TEXT = { fr: 'Retourner le badge', en: 'Turn the badge over' };
 
 export const Turn = ({ lang, onTurn, className = '' }) => (
   // Au clavier seulement : à la souris et au doigt, c'est la carte entière qui répond
-  <button type="button" aria-label={TEXT[lang]} onClick={(e) => { if (e.detail === 0) onTurn(); }} className={`focus-ring grid h-9 w-9 place-items-center rounded-full ${className}`}><RotateCw size={17} aria-hidden="true" /></button>
+  <button type="button" aria-label={TEXT[lang]} onClick={(e) => { if (e.detail === 0) onTurn(); }} className={`focus-ring relative grid h-9 w-9 place-items-center rounded-full after:absolute after:-inset-3 after:content-[''] ${className}`}><RotateCw size={17} aria-hidden="true" /></button>
 );
 
 /** `half` : nombre de demi-tours demandés. Pair : recto. Impair : verso. `size` et `gap` : hauteur de la carte et vide sous elle, de 0 à 1. */

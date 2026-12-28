@@ -6,7 +6,9 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 
 const dist = new URL('../dist/', import.meta.url), ssr = new URL('../.ssr/entry-server.js', import.meta.url);
 const { head, HOME, llms, llmsFull, page, urlFor } = await import(ssr), projects = JSON.parse(readFileSync(new URL('../src/projects.json', import.meta.url), 'utf8'));
-const template = readFileSync(new URL('index.html', dist), 'utf8'), updated = new Date().toISOString().slice(0, 10), put = (name, text) => writeFileSync(new URL(name, dist), text);
+/* Les styles, 10 Ko une fois compressés, voyagent avec la page : le premier affichage n'attend pas un second fichier. */
+const styled = (html) => html.replace(/<link rel="stylesheet"[^>]*href="\/taha-portfolio\/([^"]+)">/g, (_, file) => `<style>${readFileSync(new URL(file, dist), 'utf8').trim()}</style>`);
+const template = styled(readFileSync(new URL('index.html', dist), 'utf8')), updated = new Date().toISOString().slice(0, 10), put = (name, text) => writeFileSync(new URL(name, dist), text);
 for (const mark of ['<!--seo-->', '<!--page-->', '<html lang="en">']) if (!template.includes(mark)) throw new Error(`repère absent de index.html : ${mark}`);
 
 mkdirSync(new URL('fr/', dist), { recursive: true });

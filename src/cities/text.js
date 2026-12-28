@@ -34,7 +34,7 @@ const WORDS = {
   en: {
     title: 'My network, from\u00a0Rouen to\u00a0Casablanca', intro: 'Five cities, two countries, three languages.', end: 'One network, two shores.',
     art: 'Panorama of Rouen, Montpellier, Béziers, Tangier and Casablanca, linked by a single bridge above the water: the cathedral and the Gros-Horloge, the Peyrou and the Arceaux aqueduct, Saint-Nazaire Cathedral and the Old Bridge, Cape Spartel and the medina, the Hassan II Mosque and the business district.',
-    proof: [['10', 'companies, in France, Morocco and Canada'], ['40+', 'fast-food restaurants equipped in France, with MS Food'], ['700+', 'recovery drivers in the Jdepann&Go network']],
+    proof: [['10', 'companies, in France, Morocco and Canada'], ['40+', 'restaurants equipped in France, with MS Food'], ['700+', 'recovery drivers in the Jdepann&Go network']],
     cities: [
       ['Rouen', 'Normandy, France', 'My engineering school and four companies', 'I learned the field there: the factory, the store and the restaurant.'],
       ['Montpellier', 'Occitanie, France', 'My work today, at IDEA Informatique', 'I lead NF525 compliance for a 35-year-old product and build Hélios Caisse.'],

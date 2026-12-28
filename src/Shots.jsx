@@ -34,7 +34,7 @@ export function Shot({ src, width, height, title, alt, lang, frame = 'phone', re
       className={`focus-ring block shrink-0 ${f.box} shadow-phone transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-2 motion-reduce:transition-none ${className}`}>
       {f.dots && <span aria-hidden="true" className="flex gap-1.5 px-3.5 py-2.5">{['#ff5f57', '#febc2e', '#28c840'].map((c) => <span key={c} style={{ background: c }} className="h-2.5 w-2.5 rounded-full" />)}</span>}
       <span ref={view} className={`no-scrollbar block overflow-hidden ${f.view}`} style={reduced ? { overflowY: 'auto' } : undefined}>
-        <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" className="block w-full h-auto" />
+        <img loading="lazy" src={src} alt={alt} width={width} height={height} decoding="async" className="block w-full h-auto" />
       </span>
     </button>
   );

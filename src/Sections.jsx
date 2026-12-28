@@ -114,7 +114,7 @@ function RollingNumber({ value, style }) {
 const Logo = ({ name, logo, wide }) => {
   const [failed, setFailed] = useState(false);
   if (!logo || failed) return null;
-  return <img src={asset(logo)} alt="" loading="lazy" onError={() => setFailed(true)} className={`${wide ? 'h-[52px] w-[116px] px-2.5 py-1.5' : 'h-11 w-11 p-1.5'} rounded-xl bg-white object-contain shrink-0 shadow-float`} />;
+  return <img loading="lazy" src={asset(logo)} alt="" onError={() => setFailed(true)} className={`${wide ? 'h-[52px] w-[116px] px-2.5 py-1.5' : 'h-11 w-11 p-1.5'} rounded-xl bg-white object-contain shrink-0 shadow-float`} />;
 };
 
 /** Colonne fixe à gauche, liste à droite. */

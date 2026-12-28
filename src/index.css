@@ -27,6 +27,8 @@
 @layer components {
   .wrap { @apply mx-auto w-full max-w-[1180px] px-5 md:px-10; }
   .link { @apply text-signal underline decoration-1 underline-offset-4 decoration-signal/40 hover:decoration-signal; }
+  /* Au doigt, la zone à toucher dépasse un peu le texte, sans rien changer à l'œil. */
+  @media (pointer: coarse) { .link { position: relative; } .link::after { content: ''; position: absolute; inset: -5px -8px; } }
   .focus-ring { @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal; }
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }

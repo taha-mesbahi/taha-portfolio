@@ -3,6 +3,8 @@
   calculée dans Blender ; à droite, la gravure. Les deux ont le même cadrage au pixel près.
   Unités de la scène : 5160 de large, la ligne d'eau à 1180, le tablier du pont à 963.
 */
+import { beside } from './layout';
+
 export const W = 5160, WATER = 1180;
 const TILES = 5, TILE = 1032, PAD = 24, SPAN = TILE + 2 * PAD, HEIGHT = 1500, DECK = 963;
 
@@ -46,9 +48,9 @@ uniform vec3 uCam; uniform vec2 uRes; uniform float uTime, uWave, uNight, uVeil,
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 /* Distance derrière le front de la vague : négative dans le croquis, positive dans la couleur. */
-float behind(vec2 p){ return uWave - p.x + (noise(p * .011) - .5) * 190. + (noise(p * .045) - .5) * 60. + (1180. - p.y) * .1; }
+float behind(vec2 p){ float e = uWave - p.x + (1180. - p.y) * .1; if (e < -160. || e > 470.) return e; return uWave - p.x + (noise(p * .011) - .5) * 190. + (noise(p * .045) - .5) * 60. + (1180. - p.y) * .1; }
 /* Les villes voisines s'effacent autour de celle que l'on regarde. */
-float focus(float x){ return mix(1., mix(.03, 1., smoothstep(uFocus.x - 170., uFocus.x + 30., x) * (1. - smoothstep(uFocus.y - 30., uFocus.y + 170., x))), uVeil); }
+float focus(float x){ return mix(1., smoothstep(uFocus.x - 170., uFocus.x + 30., x) * (1. - smoothstep(uFocus.y - 30., uFocus.y + 170., x)), uVeil); }
 float foot(float sy, float y){ return (1. - smoothstep(uRes.y * .9, uRes.y * .995, sy)) * (1. - smoothstep(1500., 1660., y)); }
 `;
 
@@ -118,22 +120,25 @@ vec3 sea(vec2 p, vec2 q, float t){
 }
 void main(){
   vec2 s = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y), p = uCam.xy + vec2(s.x - uRes.x * .5, s.y) / uCam.z;
+  /* Ce qui est caché par le texte, déjà peint ou pas encore atteint n'est pas calculé : la moitié de l'écran, souvent. */
+  float shown = focus(p.x) * foot(s.y, p.y); if (shown < .004) { o = vec4(0); return; }
   float e = behind(p), full = smoothstep(0., 170., e) * uPainted, edge = smoothstep(-20., 60., e) * (1. - smoothstep(90., 330., e)) * uPainted * uMove;
   /* Relief : le premier plan bouge plus vite que le fond, et tout se soulève au passage de la vague. */
   float slide = uEye * (.4 + .6 * full); vec2 q = p; float d = deep(p); q.x = p.x + slide * (d - .5); d = deep(q); q.x = p.x + slide * (d - .5); if (p.y < 1150.) q.y += edge * d * 13.;
-  vec4 paint, lines;
+  vec4 paint = vec4(0), lines = vec4(0); bool drawn = full < 1., coloured = full > 0.;
   if (p.y < 1180.) {
-    lines = vec4(pick(uLines, q, ${HEIGHT}., 1.).r); paint = pick(uPaint, q, 1180., 1.);
+    if (drawn) lines = vec4(pick(uLines, q, ${HEIGHT}., 1.).r);
+    if (coloured) { paint = pick(uPaint, q, 1180., 1.);
     float haze = (1. - deep(q)) * .22 * (1. - uNight); paint.rgb = mix(paint.rgb, vec3(.8, .87, .95) * paint.a, haze);
-    float a = smoothstep(0., uRes.y * .3, s.y); vec3 air = sky(p); paint.rgb += air * (1. - paint.a) * a; paint.a += (1. - paint.a) * a;
+    float a = smoothstep(0., uRes.y * .3, s.y); if (paint.a < .996) { paint.rgb += sky(p) * (1. - paint.a) * a; paint.a += (1. - paint.a) * a; }
     if (uNight > .5) { vec3 b = beams(p) * a; paint.rgb += b * (1. - .75 * smoothstep(.0, .3, deep(q))); }
-    vec3 k = temper(p.x); if (k.z > .05 && p.y > 1100.) { float w = spray(q, k.z); paint = mix(paint, vec4(mix(vec3(.96, .98, 1.), vec3(.62, .60, .55), uNight), 1.), w * .85); paint.rgb *= 1. - .28 * smoothstep(1160., 1180., p.y); }
+    vec3 k = temper(p.x); if (k.z > .05 && p.y > 1100.) { float w = spray(q, k.z); paint = mix(paint, vec4(mix(vec3(.96, .98, 1.), vec3(.62, .60, .55), uNight), 1.), w * .85); paint.rgb *= 1. - .28 * smoothstep(1160., 1180., p.y); } }
   } else {
     float t = p.y - 1180., far = 1. + t * .011, sway = sin(p.y * .21 / far + uTime * 1.15) * (1.4 + t * .022);
-    lines = vec4(pick(uLines, vec2(q.x + sway, p.y > 1498. ? 2996. - p.y : p.y), ${HEIGHT}., 1.).r); paint = vec4(sea(p, q, t), 1);
+    if (drawn) lines = vec4(pick(uLines, vec2(q.x + sway, p.y > 1498. ? 2996. - p.y : p.y), ${HEIGHT}., 1.).r); if (coloured) paint = vec4(sea(p, q, t), 1);
   }
   vec4 draw = vec4(uInk, 1) * smoothstep(.04, .9, lines.r); vec4 wet = paint + draw * (1. - full) * (1. - .55 * full) * .7; wet = mix(wet, vec4(mix(wet.rgb, vec3(1., .86, .56), .5), wet.a), edge * .34 * (1. - uNight * .4));
-  o = mix(draw, min(wet, 1.), full) * focus(p.x) * foot(s.y, p.y);
+  o = mix(draw, min(wet, 1.), full) * shown;
 }`;
 
 const MOVING = { vertex: `#version 300 es
@@ -150,33 +155,38 @@ const program = (gl, v, f) => {
   gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
   const at = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const { name } = gl.getActiveUniform(p, i); at[name] = gl.getUniformLocation(p, name); } return { p, at };
 };
-const picture = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; };
+/* L'image est décodée hors du fil principal, prête à être envoyée à la carte graphique. */
+const picture = async (src) => {
+  if (typeof createImageBitmap === 'function') try { const r = await fetch(src); if (r.ok) return await createImageBitmap(await r.blob(), { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }); } catch { /* navigateur sans ces options : image ordinaire */ }
+  const i = new Image(); i.src = src; await i.decode(); return i;
+};
+const across = (i) => i.naturalWidth || i.width, down = (i) => i.naturalHeight || i.height;
 const breath = () => new Promise((r) => setTimeout(r, 30));
 const mix = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * t * (t * (t * 6 - 15) + 10), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const BIRDS = [[1010, 330, 1], [1070, 290, .8], [1130, 352, .7], [1945, 250, .7], [2010, 290, .9], [2560, 350, .8], [2640, 300, 1], [2720, 372, .8], [2850, 330, 1.2], [2932, 392, .9], [3010, 300, 1], [3115, 366, 1.25], [3205, 296, .85], [3265, 424, .8], [3530, 392, .8], [3470, 344, 1], [4400, 400, .9], [4466, 352, .75], [4540, 310, 1]];
 
 /** Démarre le panorama. `progress()` rend la position dans le récit : 0 vue d'ensemble, 1 à 5 les villes, 6 vue d'ensemble en couleurs. */
-export function panorama({ canvas, sky, base, dark, still, progress, onWave, links }) {
+export function panorama({ canvas, sky, base, dark, still, progress, onWave, links, room }) {
   const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance' }); if (!gl) throw new Error('WebGL2 absent');
   const ctx = sky.getContext('2d'), small = Math.min(innerWidth, screen.width) <= 820 || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096 ? '-s' : '';
   const scene = program(gl, `#version 300 es\nin vec2 a; void main(){ gl_Position = vec4(a * 2. - 1., 0, 1); }`, SCENE), moving = program(gl, MOVING.vertex, MOVING.fragment);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
 
-  let alive = true, w = 0, h = 0, dpr = 1, sharp = 1, slow = 0, frame = 0, seen = false, before = 0, at = null, wave = -300, night = dark ? 1 : 0, painted = 0, eye = 0, last = null, pointer = 0, sent = '', time = 0;
+  let alive = true, w = 0, h = 0, dpr = 1, sharp = 1, tall = false, rooms = [], frame = 0, seen = false, before = 0, at = null, wave = -300, night = dark ? 1 : 0, painted = 0, eye = 0, last = null, pointer = 0, sent = '', time = 0;
   const kept = {};
   const smooth = (target, mip) => { gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(target, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(target, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(target, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); };
   async function tiles(name) {
     let tex = null, format, inner;
     for (let i = 0; i < TILES; i++) {
       const im = await picture(`${base}${name}-${i}${small}.webp`); if (!alive) return null;
-      if (!tex) { const one = name.startsWith('trait'); inner = one ? gl.R8 : gl.RGBA8; format = one ? gl.RED : gl.RGBA; tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 6, inner, im.naturalWidth, im.naturalHeight, TILES); }
-      gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, im.naturalWidth, im.naturalHeight, 1, format, gl.UNSIGNED_BYTE, im); await breath(); if (!alive) return null;
+      if (!tex) { const one = name.startsWith('trait'); inner = one ? gl.R8 : gl.RGBA8; format = one ? gl.RED : gl.RGBA; tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 6, inner, across(im), down(im), TILES); }
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, across(im), down(im), 1, format, gl.UNSIGNED_BYTE, im); im.close?.(); await breath(); if (!alive) return null;
     }
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); smooth(gl.TEXTURE_2D_ARRAY, true); return tex;
   }
-  async function flat(name, mip = true) { const im = await picture(`${base}${name}.webp`); if (!alive) return null; const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); if (mip) gl.generateMipmap(gl.TEXTURE_2D); smooth(gl.TEXTURE_2D, mip); return tex; }
+  async function flat(name, mip = true) { const im = await picture(`${base}${name}.webp`); if (!alive) return null; const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); im.close?.(); if (mip) gl.generateMipmap(gl.TEXTURE_2D); smooth(gl.TEXTURE_2D, mip); return tex; }
 
   let lines = null, paint = null, boats = null, wanted = dark;
   async function dress(on) {
@@ -192,11 +202,11 @@ export function panorama({ canvas, sky, base, dark, still, progress, onWave, lin
 
   /* Cadre d'une étape : la ville à droite du texte sur un grand écran, sous le texte sur un téléphone. */
   function stop(i) {
-    const f = FRAMES[i - 1], tall = w < 900;
-    if (!f) { const k = tall ? Math.max(w / W, (h * .8 - 380) / 1110) : w / W; return { k, x: W / 2, y: WATER - h * (tall ? .8 : .74) / k, from: 0, to: W, veil: 0, wide: tall }; }
+    const f = FRAMES[i - 1];
+    if (!f) { const k = tall ? Math.max(w / W, (h * .8 - 380) / 1110) : w / W; return { k, x: W / 2, y: WATER - h * (tall ? .8 : h < 560 ? .9 : clamp((290 + 1110 * k) / h, .74, .86)) / k, from: 0, to: W, veil: 0, wide: tall }; }
     if (tall) { /* Le sommet du monument, donc le nœud du réseau, reste sous le texte. */
-      const k = Math.max(.24, Math.min(w / (f.to - f.from + 10), (h * .82 - Math.max(312, h * .11 + 212)) / (WATER - f.top + 24))); return { k, x: (f.from + f.to) / 2, y: WATER - h * .82 / k, from: f.from, to: f.to, veil: 1 }; }
-    const k = Math.min(h * .665 / (WATER - f.top + 6), w * .56 / (f.to - f.from)); return { k, x: (f.from + f.to) / 2 - w * .2 / k, y: WATER - h * .765 / k, from: f.from, to: f.to, veil: 1 };
+      const k = Math.max(.16, Math.min(w / (f.to - f.from + 10), (h * .82 - (rooms[i - 1] ?? 312) - 26) / (WATER - f.top + 6))); return { k, x: (f.from + f.to) / 2, y: WATER - h * .82 / k, from: f.from, to: f.to, veil: 1 }; }
+    const k = Math.min((h * .765 - Math.max(h * .1, 82)) / (WATER - f.top + 6), w * .55 / (f.to - f.from)); return { k, x: (f.from + f.to) / 2 - w * .21 / k, y: WATER - h * .765 / k, from: f.from, to: f.to, veil: 1 };
   }
   function camera(s, t) {
     const i = clamp(Math.floor(s), 0, 5), a = stop(i), b = stop(i + 1), g = ease(clamp((s - i - .27) / .46, 0, 1)), out = {};
@@ -207,7 +217,18 @@ export function panorama({ canvas, sky, base, dark, still, progress, onWave, lin
   /* La couleur arrive seule, dès que la ville est devant nous. */
   const goal = (s) => { const i = Math.floor(s + .24); return i <= 0 ? -300 : i >= 6 ? W + 700 : FRAMES[i - 1].to + (i === 5 ? 700 : 150); };
 
-  function size() { const r = canvas.getBoundingClientRect(); w = r.width; h = r.height; dpr = Math.max(.75, sharp * Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.2e6 / Math.max(1, w * h)))); for (const c of [canvas, sky]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); } next(); }
+  function size() { const r = canvas.getBoundingClientRect(); w = r.width; h = r.height; tall = !beside(); rooms = tall && room ? FRAMES.map((_, i) => room(i)) : []; dpr = Math.max(.75, sharp * Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.2e6 / Math.max(1, w * h)))); for (const c of [canvas, sky]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); } next(); }
+
+  /*
+    Un appareil qui peine reçoit une image un peu moins fine, plutôt qu'un mouvement saccadé. Si cela ne change rien, c'est que
+    l'appareil limite lui-même sa cadence (économie d'énergie) : on lui rend sa finesse. Un onglet mis en pause ne compte pas.
+  */
+  const pace = { sum: 0, n: 0, was: 0, sharp: 1, trying: false, done: false };
+  function watchPace(ms) {
+    if (!seen || painted < 1 || ms > 200 || pace.done) return; pace.sum += ms; if (++pace.n < 50) return; const mean = pace.sum / pace.n; pace.sum = pace.n = 0;
+    if (pace.trying) { pace.trying = false; if (mean > pace.was * .88) { sharp = pace.sharp; pace.done = true; size(); return; } }
+    if (mean > 21 && sharp > .55) { pace.was = mean; pace.sharp = sharp; sharp *= .8; pace.trying = true; size(); }
+  }
 
   function over(cam, t) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h); const X = (x) => (x - cam.x) * cam.k + w / 2, Y = (y) => (y - cam.y) * cam.k, ink = night ? '142,197,255' : '10,91,184'; ctx.lineCap = 'round';
@@ -233,22 +254,29 @@ export function panorama({ canvas, sky, base, dark, still, progress, onWave, lin
     ctx.lineJoin = 'round'; ctx.strokeStyle = night ? `rgba(${blue},${.2 * alpha})` : `rgba(255,255,255,${.75 * alpha})`; ctx.lineWidth = width * 3.2; ctx.stroke(); ctx.strokeStyle = `rgba(${blue},${.95 * alpha})`; ctx.lineWidth = width; ctx.stroke();
     for (let i = 0; i < 2; i++) { const u = (still ? .35 : (t * .24 + seed * .37 + i * .5) % 1), q = at(u); if (u > part) continue; ctx.fillStyle = `rgba(${hot},${.28 * alpha})`; ctx.beginPath(); ctx.arc(q[0], q[1], width * 3.4, 0, 7); ctx.fill(); ctx.fillStyle = `rgba(${hot},${alpha})`; ctx.beginPath(); ctx.arc(q[0], q[1], width * 1.7, 0, 7); ctx.fill(); }
   }
+  /* Place des étiquettes, lue pendant 1,4 s à chaque arrivée, puis gardée : lire la page à chaque image la ralentirait. */
+  const places = new Map();
+  function measure(i, t, on) {
+    const old = places.get(i), same = old && old.w === w && old.h === h; if (same && (!on || (old.on && t - old.since > 1.4))) return old.list;
+    const c = canvas.getBoundingClientRect(), list = [...(links?.(i) ?? [])].map((el) => { const r = el.getBoundingClientRect(), box = el.closest('ul').parentElement.getBoundingClientRect(); return { right: r.right - c.left, middle: r.top - c.top + r.height / 2, centre: r.left - c.left + r.width / 2, bottom: r.bottom - c.top, edge: box.right - c.left }; });
+    places.set(i, { w, h, list, on, since: same && old.on ? old.since : t }); return list;
+  }
   function network(cam, s, t, dt) {
     const X = (x) => (x - cam.x) * cam.k + w / 2, Y = (y) => (y - cam.y) * cam.k, near = (x) => mix(1, clamp((x - cam.from + 220) / 260, 0, 1) * clamp((cam.to + 220 - x) / 260, 0, 1), cam.veil);
     const spots = NODES.map(([x, y]) => [X(x), Y(y)]), here = Math.round(s), settled = Math.abs(s - here) < .3, all = s > 5.55, wide = clamp(w / 900, .75, 1.25);
     /* D'une ville à l'autre. Le trait avance avec la caméra. */
     for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) {
-      const next = j === i + 1, part = next ? ease(clamp((s - i - 1.18) / .62, 0, 1)) : grow(`${i}${j}`, all, dt, .55 + .12 * (4 - (j - i))), a = spots[i], b = spots[j], d = b[0] - a[0], up = mix(Math.min(w < 900 ? 34 : h * .16, Math.abs(d) * (next ? .11 : .035) + 18), 24, cam.veil);
+      const next = j === i + 1, part = next ? ease(clamp((s - i - 1.18) / .62, 0, 1)) : grow(`${i}${j}`, all, dt, .55 + .12 * (4 - (j - i))), a = spots[i], b = spots[j], d = b[0] - a[0], up = mix(Math.min(tall ? 34 : h < 560 ? 10 : h < 760 ? 26 : h * .16, Math.abs(d) * (next ? .11 : .035) + 18), 24, cam.veil);
       if (part <= 0 || Math.max(a[0], b[0]) < -40 || Math.min(a[0], b[0]) > w + 40) continue; const top = Math.min(a[1], b[1]) - up;
       const alpha = Math.max(near(NODES[i][0]) * (1 - clamp((-a[0]) / w, 0, 1)), near(NODES[j][0])) * mix(1, all ? 1 : .55, cam.veil); ctx.save(); if (cam.veil > .02) { const g = clamp(X(cam.from) - 170 * cam.k, 0, w); ctx.beginPath(); ctx.rect(mix(0, g, cam.veil), 0, w, h); ctx.clip(); }
       thread(a, [a[0] + d * .28, top], [b[0] - d * .28, top], b, part, alpha * (next ? 1 : .7), t * (j % 2 ? 1 : .8), i * 3 + j, (next ? 2 : 1.35) * wide); ctx.restore();
     }
     /* Des entreprises vers la ville, une fois qu'elle est en couleurs. Le trait contourne le texte par la droite. */
     for (let i = 0; i < 5; i++) {
-      const on = here === i + 1 && settled && wave > (FRAMES[i].from + FRAMES[i].to) / 2, chips = (on || (grown.get(`v${i}0`) ?? 0) > 0) ? links?.(i) ?? [] : [], base0 = chips.length ? canvas.getBoundingClientRect() : null;
-      chips.forEach((el, q) => {
+      const on = here === i + 1 && settled && wave > (FRAMES[i].from + FRAMES[i].to) / 2, chips = (on || (grown.get(`v${i}0`) ?? 0) > 0) ? measure(i, t, on) : []; if (!on && places.has(i)) places.get(i).on = false;
+      chips.forEach((r, q) => {
         const wait = grow(`w${i}${q}`, on, dt, 3 / (q + 1)) >= 1 || (grown.get(`v${i}${q}`) ?? 0) > 0, part = grow(`v${i}${q}`, on && wait, dt, 1.2); if (part <= 0) return;
-        const r = el.getBoundingClientRect(), side = w >= 900, a = side ? [r.right - base0.left - 6, r.top - base0.top + r.height / 2] : [r.left - base0.left + r.width / 2, r.bottom - base0.top - 4], b = spots[i], dx = b[0] - a[0], out = side ? Math.max(dx * .55, (el.closest('ul').parentElement.getBoundingClientRect().right - base0.left - a[0]) * 1.6 + 40) : 0;
+        const side = !tall, a = side ? [r.right - 6, r.middle] : [r.centre, r.bottom - 4], b = spots[i], dx = b[0] - a[0], out = side ? Math.max(dx * .55, (r.edge - a[0]) * 1.6 + 40) : 0;
         thread(a, side ? [Math.min(b[0], a[0] + out), a[1]] : [a[0], a[1] + (b[1] - a[1]) * .5], side ? [b[0] - dx * .14, b[1] - 20] : [b[0], b[1] - 34], b, part, 1, t, q + i, 1.8 * wide);
       });
     }
@@ -261,8 +289,7 @@ export function panorama({ canvas, sky, base, dark, still, progress, onWave, lin
   const SKYLINE = [757,729,727,720,695,695,685,683,682,684,706,701,459,407,371,387,371,432,556,547,359,273,193,77,193,273,360,550,547,379,327,327,327,327,327,413,673,647,639,639,632,639,639,580,489,511,587,720,720,712,519,511,495,495,495,495,495,503,511,535,592,579,569,562,555,535,515,486,457,438,435,435,456,491,519,539,545,552,558,545,524,427,417,417,417,417,490,490,490,490,490,490,402,402,402,402,413,687,678,622,602,602,572,572,379,379,379,421,355,355,351,335,365,349,351,341,297,273,199,188,232,274,495,495,495,495,495,495,495,495,495,450,442,442,442,451,467,786,802,826,836,851,879,882,871,633,602,584,571,563,558,557,557,558,563,571,584,602,633,861,872,882,892,897,901,841,792,761,630,505,445,464,505,630,635,722,706,682,625,507,507,507,546,546,351,289,249,289,351,546,546,546,546,546,513,513,513,485,452,502,549,697,723,722,697,652,622,685,695,720,217,140,82,135,217,226,680,675,675,675,675,675,675,697,740,773,767,765,575,567,560,559,566,574,381,381,381,380,376,381,381,378,333,298,270,290,299,509,509,509,351,351,297,351,364,549,549,547], covered = (x, y) => (SKYLINE[Math.floor(x / 20)] ?? 1500) < y + 14;
 
   function paintFrame(now) {
-    frame = 0; if (!alive || !lines || !kept.sheet || !w) return; const dt = Math.min(.05, (now - before) / 1000 || .016); /* Un appareil qui peine reçoit une image un peu moins fine, plutôt qu'un mouvement saccadé. Un onglet mis en pause ne compte pas. */
-    if (seen && painted > .9 && now - before < 200) { slow = slow * .97 + (now - before) * .03; if (slow > 27 && sharp > .5) { sharp *= .82; slow = 15; size(); } }
+    frame = 0; if (!alive || !lines || !kept.sheet || !w) return; const dt = Math.min(.05, (now - before) / 1000 || .016); watchPace(now - before);
     before = now; time += still ? 0 : dt; const t = time;
     const s = progress(); at = at === null ? s : at + (s - at) * (1 - Math.exp(-dt * 9)); if (Math.abs(s - at) < 5e-4) at = s;
     if (paint) painted = Math.min(1, painted + dt / .7);
@@ -286,7 +313,7 @@ export function panorama({ canvas, sky, base, dark, still, progress, onWave, lin
   size(); watch.observe(canvas); eyes.observe(canvas); addEventListener('pointermove', move, { passive: true }); addEventListener('scroll', scroll, { passive: true });
   const lost = (e) => { e.preventDefault(); alive = false; canvas.dispatchEvent(new Event('gone')); }; canvas.addEventListener('webglcontextlost', lost);
   return {
-    ready, dress: (on) => dress(on).then(next).catch(() => {}),
+    ready, forget: () => { places.clear(); size(); }, dress: (on) => dress(on).then(next).catch(() => {}),
     /** Place d'une ville à l'écran dans les vues d'ensemble, en part de la largeur. */
     middle: (i) => { const c = stop(0); return .5 + ((FRAMES[i].from + FRAMES[i].to) / 2 - c.x) * c.k / w; },
     stop() { alive = false; cancelAnimationFrame(frame); watch.disconnect(); eyes.disconnect(); removeEventListener('pointermove', move); removeEventListener('scroll', scroll); canvas.removeEventListener('webglcontextlost', lost); },

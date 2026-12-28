@@ -17,8 +17,8 @@ export default function Compare({ light, dark, width, height, alt, label, classN
   const img = 'block w-full h-auto select-none';
   return (
     <div ref={box} style={{ '--cut': '50%' }} className={`group relative [filter:drop-shadow(0_24px_36px_rgb(20_28_60/0.28))] ${className}`}>
-      <img src={light} alt={alt} width={width} height={height} loading="lazy" decoding="async" draggable="false" className={img} />
-      <img src={dark} alt="" width={width} height={height} loading="lazy" decoding="async" draggable="false" className={`${img} absolute inset-0 [clip-path:inset(0_0_0_var(--cut))]`} />
+      <img loading="lazy" src={light} alt={alt} width={width} height={height} decoding="async" draggable="false" className={img} />
+      <img loading="lazy" src={dark} alt="" width={width} height={height} decoding="async" draggable="false" className={`${img} absolute inset-0 [clip-path:inset(0_0_0_var(--cut))]`} />
       <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-[var(--cut)] w-0.5 -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.12)]">
         <span className="absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-[#1d1d1f] shadow-float transition-transform duration-300 group-hover:scale-110"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 5 2.5 9 6 13M12 5l3.5 4L12 13" /></svg></span>
       </span>

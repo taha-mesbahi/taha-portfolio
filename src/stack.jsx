@@ -10,5 +10,5 @@ export const hasLogo = (name) => Boolean(LOGOS[name]);
 /** `keep` : garde les couleurs d'origine, pour un logo posé sur une tuile blanche. */
 export function StackLogo({ name, className = '', keep, title }) {
   const id = LOGOS[name]; if (!id) return null;
-  return <img src={`${import.meta.env.BASE_URL}logos/stack/${id}.svg`} alt={title ? name.replace(/ \(.*/, '') : ''} title={title ? name : undefined} loading="lazy" decoding="async" draggable={false} className={`object-contain ${!keep && DARK.has(id) ? 'dark:brightness-0 dark:invert' : ''} ${className}`} />;
+  return <img loading="lazy" decoding="async" src={`${import.meta.env.BASE_URL}logos/stack/${id}.svg`} alt={title ? name.replace(/ \(.*/, '') : ''} title={title ? name : undefined} draggable={false} className={`object-contain ${!keep && DARK.has(id) ? 'dark:brightness-0 dark:invert' : ''} ${className}`} />;
 }
