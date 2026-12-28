@@ -18,7 +18,7 @@ function Emblem({ id, label, painted, className }) {
 
 /** Une entreprise, une école ou une langue. Dans la version animée, un trait de lumière la relie à sa ville. */
 function Link({ name, place, logo, big }) {
-  const wide = /insarouen|INSA_|idea-|planet-/.test(logo || '') ? 'w-[4.75rem] md:w-24' : /ama|fnac/.test(logo || '') ? 'w-9 md:w-[4.25rem]' : 'w-9 md:w-11';
+  const wide = /insarouen|INSA_|idea-/.test(logo || '') ? 'w-[4.75rem] md:w-24' : /ama|fnac/.test(logo || '') ? 'w-9 md:w-[4.25rem]' : 'w-9 md:w-11';
   return (
     <li data-link="" className={`flex items-center gap-2.5 rounded-2xl bg-card shadow-float text-text ${big ? 'h-10 md:h-12 text-[0.9375rem] md:text-base' : 'h-11 text-[0.9375rem]'} ${logo ? 'p-1' : 'px-4'}`}>
       {logo && <img src={`${import.meta.env.BASE_URL}logos/${logo}`} alt="" loading="lazy" decoding="async" className={`h-full rounded-xl bg-white object-contain p-1 ${wide}`} />}

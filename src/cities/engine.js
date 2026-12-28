@@ -243,13 +243,13 @@ export function panorama({ canvas, sky, base, dark, still, progress, onWave, lin
       const alpha = Math.max(near(NODES[i][0]) * (1 - clamp((-a[0]) / w, 0, 1)), near(NODES[j][0])) * mix(1, all ? 1 : .55, cam.veil); ctx.save(); if (cam.veil > .02) { const g = clamp(X(cam.from) - 170 * cam.k, 0, w); ctx.beginPath(); ctx.rect(mix(0, g, cam.veil), 0, w, h); ctx.clip(); }
       thread(a, [a[0] + d * .28, top], [b[0] - d * .28, top], b, part, alpha * (next ? 1 : .7), t * (j % 2 ? 1 : .8), i * 3 + j, (next ? 2 : 1.35) * wide); ctx.restore();
     }
-    /* Des entreprises vers la ville, une fois qu'elle est en couleurs. */
+    /* Des entreprises vers la ville, une fois qu'elle est en couleurs. Le trait contourne le texte par la droite. */
     for (let i = 0; i < 5; i++) {
       const on = here === i + 1 && settled && wave > (FRAMES[i].from + FRAMES[i].to) / 2, chips = (on || (grown.get(`v${i}0`) ?? 0) > 0) ? links?.(i) ?? [] : [], base0 = chips.length ? canvas.getBoundingClientRect() : null;
       chips.forEach((el, q) => {
         const wait = grow(`w${i}${q}`, on, dt, 3 / (q + 1)) >= 1 || (grown.get(`v${i}${q}`) ?? 0) > 0, part = grow(`v${i}${q}`, on && wait, dt, 1.2); if (part <= 0) return;
-        const r = el.getBoundingClientRect(), side = w >= 900, a = side ? [r.right - base0.left - 6, r.top - base0.top + r.height / 2] : [r.left - base0.left + r.width / 2, r.bottom - base0.top - 4], b = spots[i], dx = b[0] - a[0];
-        thread(a, side ? [a[0] + dx * .55, a[1]] : [a[0], a[1] + (b[1] - a[1]) * .5], side ? [b[0] - dx * .3, b[1] - 26] : [b[0], b[1] - 34], b, part, 1, t, q + i, 1.8 * wide);
+        const r = el.getBoundingClientRect(), side = w >= 900, a = side ? [r.right - base0.left - 6, r.top - base0.top + r.height / 2] : [r.left - base0.left + r.width / 2, r.bottom - base0.top - 4], b = spots[i], dx = b[0] - a[0], out = side ? Math.max(dx * .55, (el.closest('ul').parentElement.getBoundingClientRect().right - base0.left - a[0]) * 1.6 + 40) : 0;
+        thread(a, side ? [Math.min(b[0], a[0] + out), a[1]] : [a[0], a[1] + (b[1] - a[1]) * .5], side ? [b[0] - dx * .14, b[1] - 20] : [b[0], b[1] - 34], b, part, 1, t, q + i, 1.8 * wide);
       });
     }
     /* Le nœud lui-même : un point clair, et une onde quand la ville s'anime. */
